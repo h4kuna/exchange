@@ -14,6 +14,7 @@
   "require": {
     "php": ">=8.2",
     "h4kuna/critical-cache": "^v1.0.4",
+    "nette/utils": "^3.2.11 || ^4.0.12",
     "psr/http-client": "^1.0",
     "psr/http-factory": "^1.0",
     "psr/http-message": "^1.0 || ^2.0"
@@ -30,6 +31,7 @@
     "phpstan/phpstan-deprecation-rules": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
     "shipmonk/coding-standard": "^0.2",
+    "strictphp/http-clients": "^1.0.1",
     "tracy/tracy": "^2.10"
   },
   "autoload": {
@@ -54,7 +56,8 @@
   "config": {
     "sort-packages": true,
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "php-http/discovery": true
     }
   },
   "scripts": {
