@@ -30,6 +30,7 @@ use StrictPhp\HttpClients\Clients\Mock\MockClient;
 use Tester\Assert;
 use Tester\TestCase;
 use function array_keys;
+use function is_int;
 use function iterator_to_array;
 use function mock;
 use function uniqid;
@@ -97,7 +98,15 @@ final class RatingListCacheTest extends TestCase
 			->andReturn(true);
 		$cacheLocking
 			->shouldReceive('set')
-			->with('h4kuna.Exchange.Driver.Cnb.Day.ttl', (new DateTime('now'))->format(DateTime::RFC3339), 5000)
+			->withArgs(static function (string $key, mixed $value, mixed $ttl = null): bool {
+				if ($key !== 'h4kuna.Exchange.Driver.Cnb.Day.ttl') {
+					return false;
+				}
+				Assert::type('string', $value);
+				self::assertTtl(5000, $ttl);
+
+				return true;
+			})
 			->andReturn(true);
 
 		$source = self::createSourceDownload();
@@ -296,7 +305,7 @@ final class RatingListCacheTest extends TestCase
 		$load ??= static function (string $key, Closure $callback) use ($cache, $ttl) {
 			$dependency = new Dependency();
 			$callback($dependency, $cache);
-			Assert::same($ttl, $dependency->ttl);
+			self::assertTtl($ttl, $dependency->ttl);
 
 			return true;
 		};
@@ -311,6 +320,20 @@ final class RatingListCacheTest extends TestCase
 			->withArgs($load);
 
 		return $cacheLocking;
+	}
+
+	/**
+	 * The clock may move to the next second during the test.
+	 */
+	private static function assertTtl(
+		int $expected,
+		mixed $actual,
+	): void
+	{
+		Assert::true(
+			is_int($actual) && $actual <= $expected && $actual >= $expected - 5,
+			"TTL should be {$expected} or up to 5 seconds less.",
+		);
 	}
 
 	private static function createRatingList(): RatingList
