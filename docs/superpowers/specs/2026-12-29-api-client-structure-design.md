@@ -23,7 +23,6 @@ Stav: schváleno 29. 12. 2026
 
 - Další endpointy ČNB (PRIBOR, CZEONIA, průměry, `fxrates`). Struktura je umožní doplnit později.
 - Zpřístupnění `Property::$rate` a `$code` jako private (jsou označené `@deprecated`).
-- Podezřelá podmínka v `RatingList::isValid()` a malá písmena v `Exchange::change()`.
 - Úprava `exchange-nette`. Přijde jako samostatný krok, protože potřebuje vydanou v8.
 
 ## Varianty
@@ -74,8 +73,8 @@ Vlastní driver pro jinou banku si HTTP klienta vezme v konstruktoru.
 
 ### `SourceDownload`
 
-- Konstruktor: `(ApiClient $apiClient, array $allowedCurrencies)`.
-- Dál počítá expiraci, filtruje povolené měny a vynechává nulové kurzy.
+- Konstruktor: `(ApiClient $apiClient)`.
+- Dál počítá expiraci a vynechává nulové kurzy.
 - Zruší se cache odpovědí v paměti. Klíčem je dnešní datum, takže dlouho běžící proces po `rebuild()` ve 14:32
   dostane kurzy stažené ráno. Kurzy ukládá už `RatingListCache`. Cena: kdo použije `DayBuy`, `DaySell`
   i `DayCenter` najednou, pošle tři požadavky místo jednoho.
@@ -99,7 +98,8 @@ Vlastní driver pro jinou banku si HTTP klienta vezme v konstruktoru.
 - `ExchangeFactory` nastaví vestavěnému Guzzle timeouty jako ares: 5 s na spojení, 15 s na požadavek.
 - Hlavička `X-Powered-By` se začne opravdu posílat, dnes se výsledek `withHeader()` zahazuje.
 - `composer.json`: `nette/utils` jako přímá závislost, `strictphp/http-clients` do `require-dev`.
-- Klíč v cache zůstane `all.v7.1`, uložené objekty se nemění a cache z v7.1 platí dál. (Upraveno při implementaci.)
+- Klíč v cache je `all.v8`: ukládají se všechny měny a `allowedCurrencies` filtruje až `RatingListCache`. Kurzy
+  z v7.1 se po upgradu stáhnou znovu. (Upraveno při implementaci.)
 - Když v cache zůstane jen klíč `.ttl` a kurzy chybí, `RatingListCache::build()` je stáhne znovu místo výjimky
   `Cache is broken`. (Doplněno při implementaci.)
 - README, changelog s postupem přechodu a `docs export-ignore` v `.gitattributes`.

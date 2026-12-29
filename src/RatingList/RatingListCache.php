@@ -10,6 +10,8 @@ use h4kuna\Exchange\Utils;
 use Nette\Utils\DateTime;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\SimpleCache\CacheInterface;
+use function array_intersect_key;
+use function iterator_to_array;
 use function sprintf;
 use const DATE_RFC3339;
 
@@ -19,9 +21,13 @@ final class RatingListCache
 	public int $floatTtl = Utils::CacheMinutes - DateTime::MINUTE; // 29 minutes
 
 
+	/**
+	 * @param array<string, int> $allowedCurrencies currency code is key, empty array allows all
+	 */
 	public function __construct(
 		private CacheLocking $cache,
 		private SourceDownloadInterface $sourceDownload,
+		private array $allowedCurrencies = [],
 	)
 	{
 	}
@@ -32,14 +38,27 @@ final class RatingListCache
 	public function build(CacheEntity $cacheEntity): RatingListInterface
 	{
 		$ratingList = $this->load($cacheEntity);
-		if ($ratingList !== null) {
+		if ($ratingList === null) {
+			// the rates were lost, but their expiration is still stored
+			$this->cache->delete($cacheEntity->cacheKeyTtl);
+			$ratingList = $this->load($cacheEntity) ?? throw new InvalidStateException('Cache is broken.');
+		}
+
+		return $this->filter($ratingList);
+	}
+
+	/**
+	 * The cache may be shared by more instances, that is why all currencies are stored.
+	 */
+	private function filter(RatingListInterface $ratingList): RatingListInterface
+	{
+		if ($this->allowedCurrencies === []) {
 			return $ratingList;
 		}
 
-		// the rates were lost, but their expiration is still stored
-		$this->cache->delete($cacheEntity->cacheKeyTtl);
+		$properties = array_intersect_key(iterator_to_array($ratingList), $this->allowedCurrencies);
 
-		return $this->load($cacheEntity) ?? throw new InvalidStateException('Cache is broken.');
+		return new RatingList($ratingList->getDate(), $ratingList->getRequest(), $ratingList->getExpire(), $properties);
 	}
 
 	/**

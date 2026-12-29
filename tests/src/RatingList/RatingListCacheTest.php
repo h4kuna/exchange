@@ -27,6 +27,8 @@ use Psr\SimpleCache\CacheInterface;
 use StrictPhp\HttpClients\Clients\Mock\MockClient;
 use Tester\Assert;
 use Tester\TestCase;
+use function array_keys;
+use function iterator_to_array;
 use function mock;
 use function uniqid;
 use const TEMP_DIR;
@@ -59,7 +61,7 @@ final class RatingListCacheTest extends TestCase
 
 		$cacheLocking = self::createCacheLocking($ratingList, $cache, 6800);
 		$cacheLocking->shouldReceive('set')
-			->with('h4kuna.Exchange.Driver.Cnb.Day.all.v7.1', $ratingList2);
+			->with('h4kuna.Exchange.Driver.Cnb.Day.all.v8', $ratingList2);
 		$source = self::createSourceDownload();
 		$source->shouldReceive('execute')
 			->withArgs(static function (): void {
@@ -89,7 +91,7 @@ final class RatingListCacheTest extends TestCase
 
 		$cacheLocking
 			->shouldReceive('set')
-			->with('h4kuna.Exchange.Driver.Cnb.Day.all.v7.1', $ratingList2)
+			->with('h4kuna.Exchange.Driver.Cnb.Day.all.v8', $ratingList2)
 			->andReturn(true);
 		$cacheLocking
 			->shouldReceive('set')
@@ -215,6 +217,25 @@ final class RatingListCacheTest extends TestCase
 		FileSystem::delete($tempDir->getDir());
 	}
 
+	public function testCacheIsSharedByDifferentCurrencies(): void
+	{
+		$sourceDownload = new SourceDownload(ApiClientFactory::create(new MockClient(ApiClientFactory::response('cnb.json')))); // only one response
+		$tempDir = new TempDir(TEMP_DIR . '/' . uniqid('exchange', true));
+		$cache = (new CacheLockingFactory($tempDir))->create();
+
+		$eur = (new RatingListCache($cache, $sourceDownload, ['EUR' => 0, 'CZK' => 1]))->build(new CacheEntity());
+		$usd = (new RatingListCache($cache, $sourceDownload, ['USD' => 0]))->build(new CacheEntity());
+		$all = (new RatingListCache($cache, $sourceDownload))->build(new CacheEntity());
+
+		Assert::same(['CZK', 'EUR'], array_keys(iterator_to_array($eur)));
+		Assert::same(['USD'], array_keys(iterator_to_array($usd)));
+		Assert::same(['CZK', 'AUD', 'EUR', 'JPY', 'USD'], array_keys(iterator_to_array($all)));
+		Assert::same('2022-12-21', $eur->getDate()->format('Y-m-d'));
+		Assert::notNull($eur->getExpire());
+
+		FileSystem::delete($tempDir->getDir());
+	}
+
 	private static function createSourceDownload(): MockInterface&SourceDownloadInterface
 	{
 		/** @var MockInterface&SourceDownloadInterface $source */
@@ -254,7 +275,7 @@ final class RatingListCacheTest extends TestCase
 		$cacheLocking = mock(CacheLocking::class)
 			->makePartial();
 		$cacheLocking->shouldReceive('set')
-			->with('h4kuna.Exchange.Driver.Cnb.Day.all.v7.1', $ratingList);
+			->with('h4kuna.Exchange.Driver.Cnb.Day.all.v8', $ratingList);
 
 		$cacheLocking->shouldReceive('load')
 			->withArgs($load);

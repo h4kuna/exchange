@@ -69,8 +69,8 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 					new JsonHydrator(),
 					new XmlHydrator(),
 				),
-				$allowedCurrencies,
 			),
+			$allowedCurrencies,
 		);
 	}
 

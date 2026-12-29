@@ -24,6 +24,8 @@ use h4kuna\Exchange\RatingList\RatingListInterface;
 use StrictPhp\HttpClients\Clients\Mock\MockClient;
 use Tester\Assert;
 use Tester\TestCase;
+use function array_intersect_key;
+use function array_key_last;
 use function iterator_to_array;
 
 /**
@@ -34,7 +36,7 @@ final class SourceDownloadTest extends TestCase
 
 	public function testCnb(): void
 	{
-		$ratingList = self::download('cnb.json', new CnbDay(), null, []);
+		$ratingList = self::download('cnb.json', new CnbDay(), null);
 
 		Assert::equal([
 			'CZK' => new CnbProperty(1, 1.0, 'CZK', 'Česká Republika', 'koruna'),
@@ -52,35 +54,30 @@ final class SourceDownloadTest extends TestCase
 
 	public function testPastDoesNotExpire(): void
 	{
-		$ratingList = self::download('cnb.json', new CnbDay(), new DateTimeImmutable('2022-12-21'), []);
+		$ratingList = self::download('cnb.json', new CnbDay(), new DateTimeImmutable('2022-12-21'));
 
 		Assert::null($ratingList->getExpire());
 		Assert::same('2022-12-21', $ratingList->getRequest()?->format('Y-m-d'));
 	}
 
-	public function testAllowedCurrencies(): void
-	{
-		$ratingList = self::download('cnb.json', new CnbDay(), null, ['EUR' => 0, 'CZK' => 1]);
-
-		Assert::same(['CZK' => 1.0, 'EUR' => 24.215], self::rates($ratingList));
-	}
-
 	public function testEcb(): void
 	{
-		$ratingList = self::download('ecb.xml', new EcbDay(), null, ['CZK' => 0, 'EUR' => 1, 'USD' => 2]);
+		$ratingList = self::download('ecb.xml', new EcbDay(), null);
+		$properties = iterator_to_array($ratingList);
 
+		Assert::same('EUR', array_key_last($properties));
 		Assert::equal([
 			'USD' => new Property(1, 1 / 1.0636, 'USD'),
 			'CZK' => new Property(1, 1 / 24.218, 'CZK'),
 			'EUR' => new Property(1, 1.0, 'EUR'),
-		], iterator_to_array($ratingList));
+		], array_intersect_key($properties, ['USD' => 0, 'CZK' => 1, 'EUR' => 2]));
 		Assert::same('2022-12-21T00:00:00+01:00', $ratingList->getDate()->format(DateTimeInterface::RFC3339));
 	}
 
 	public function testEcbDoesNotSupportHistory(): void
 	{
 		Assert::exception(
-			static fn () => self::download('ecb.xml', new EcbDay(), new DateTimeImmutable('2022-12-21'), []),
+			static fn () => self::download('ecb.xml', new EcbDay(), new DateTimeImmutable('2022-12-21')),
 			InvalidStateException::class,
 			'Ecb does not support history.',
 		);
@@ -108,7 +105,7 @@ final class SourceDownloadTest extends TestCase
 		array $expected,
 	): void
 	{
-		$ratingList = self::download('rb.xml', $source, null, []);
+		$ratingList = self::download('rb.xml', $source, null);
 
 		Assert::same($expected, self::rates($ratingList));
 		Assert::same('2026-12-23T15:17:00+01:00', $ratingList->getDate()->format(DateTimeInterface::RFC3339));
@@ -126,19 +123,15 @@ final class SourceDownloadTest extends TestCase
 		Assert::same(25.0, $sourceDownload->execute(new CnbDay(), null)->get('EUR')->getRate());
 	}
 
-	/**
-	 * @param array<string, int> $allowedCurrencies
-	 */
 	private static function download(
 		string $file,
 		Source $source,
 		?DateTimeInterface $date,
-		array $allowedCurrencies,
 	): RatingListInterface
 	{
 		$apiClient = ApiClientFactory::create(new MockClient(ApiClientFactory::response($file)));
 
-		return (new SourceDownload($apiClient, $allowedCurrencies))->execute($source, $date);
+		return (new SourceDownload($apiClient))->execute($source, $date);
 	}
 
 	/**

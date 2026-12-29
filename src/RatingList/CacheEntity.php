@@ -33,7 +33,7 @@ final class CacheEntity
 
 		$cacheKey = self::makeCacheKey($this->source, $this->date);
 		$this->cacheKeyTtl = self::joinKey($cacheKey, 'ttl');
-		$this->cacheKeyAll = self::joinKey($cacheKey, 'all.v7.1');
+		$this->cacheKeyAll = self::joinKey($cacheKey, 'all.v8');
 	}
 
 	private static function makeCacheKey(
