@@ -153,6 +153,22 @@ final class UtilsTest extends TestCase
 					);
 				},
 			],
+			[
+				static function (self $self): void {
+					$self->assertToImmutable(
+						'2022-07-11T00:30:00+02:00',
+						new DateTimeImmutable('2022-07-10T23:30:00+01:00'),
+					);
+				},
+			],
+			[
+				static function (self $self): void {
+					$self->assertToImmutable(
+						'2022-12-10T23:30:00+01:00',
+						new DateTimeImmutable('2022-12-11T00:30:00+02:00'),
+					);
+				},
+			],
 		];
 	}
 

@@ -39,25 +39,13 @@ final class Utils
 			return null;
 		}
 
-		if (self::isSameTimeOffsetTimeZone($date, $timeZone) === false || ($date instanceof DateTimeImmutable) === false) {
-			$date = (new DateTimeImmutable('now', $timeZone))
-				->setTimestamp($date->getTimestamp());
-		}
+		$date = DateTimeImmutable::createFromInterface($date)->setTimezone($timeZone);
 
 		if (self::isTodayAndFuture($date, $timeZone)) {
 			return null;
 		}
 
 		return $date;
-	}
-
-	private static function isSameTimeOffsetTimeZone(
-		DateTimeInterface $date,
-		DateTimeZone $timeZone,
-	): bool
-	{
-		$now = new DateTimeImmutable();
-		return $date->getTimezone()->getOffset($now) === $timeZone->getOffset($now);
 	}
 
 	public static function isTodayAndFuture(

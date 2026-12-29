@@ -29,7 +29,7 @@ final class CacheEntity
 	)
 	{
 		$this->source = $source ?? new Day();
-		$this->date = $date !== null && Utils::isTodayAndFuture($date, $this->source->getTimeZone()) ? null : $date;
+		$this->date = Utils::toImmutable($date, $this->source->getTimeZone()); // the key must be for the same day as the request
 
 		$cacheKey = self::makeCacheKey($this->source, $this->date);
 		$this->cacheKeyTtl = self::joinKey($cacheKey, 'ttl');

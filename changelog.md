@@ -14,6 +14,7 @@
 - **BC break:** `Utils::stroke2point()` and `Utils::createSimpleXMLElement()` were removed, `Utils::createFromFormat()` throws `ServerResponseException`
 - **BC break:** `Exchange::isValid()` and `RatingList::isValid()` return `true` until the rates expire, the result was inverted
 - **BC break:** `Exchange::change()`, `getFrom()` and `getTo()` throw `UnknownCurrencyException` for an unknown currency instead of `TypeError`, lower case codes are accepted
+- the requested date is converted to the time zone of the source also for the cache key, rates of another day could be returned
 - the last stored rates are used also when the service responds with an error status, broken content or without rates
 - `RatingListCache::build()` downloads the rates again when they are missing in the cache, instead of the exception `Cache is broken.`
 - `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory
