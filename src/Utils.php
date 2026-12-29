@@ -6,21 +6,14 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use h4kuna\Exchange\Exceptions\InvalidStateException;
-use h4kuna\Exchange\Exceptions\XmlResponseFailedException;
+use h4kuna\Exchange\Exceptions\ServerResponseException;
 use Nette\StaticClass;
 use Nette\Utils\DateTime as NetteDateTime;
-use Psr\Http\Message\ResponseInterface;
-use SimpleXMLElement;
 use function array_flip;
 use function array_map;
 use function is_string;
-use function simplexml_load_string;
-use function sprintf;
 use function strtoupper;
-use function strtr;
 use function time;
-use function trim;
 
 final class Utils
 {
@@ -31,25 +24,6 @@ final class Utils
 
 	public const CacheMinutes = NetteDateTime::MINUTE * 30;
 
-
-	/**
-	 * Stroke replace by point
-	 */
-	public static function stroke2point(string $str): string
-	{
-		return trim(strtr($str, [',' => '.']));
-	}
-
-	public static function createSimpleXMLElement(ResponseInterface $response): SimpleXMLElement
-	{
-		$xml = @simplexml_load_string($response->getBody()->getContents());
-
-		if ($xml === false) {
-			throw new XmlResponseFailedException((string) $response->getStatusCode());
-		}
-
-		return $xml;
-	}
 
 	public static function createTimeZone(string|DateTimeZone $timeZone): DateTimeZone
 	{
@@ -99,6 +73,9 @@ final class Utils
 		return new DateTimeImmutable('now', $timeZone);
 	}
 
+	/**
+	 * @throws ServerResponseException
+	 */
 	public static function createFromFormat(
 		string $format,
 		string $value,
@@ -107,7 +84,7 @@ final class Utils
 	{
 		$date = DateTimeImmutable::createFromFormat($format, $value, $timezone);
 		if ($date === false) {
-			throw new InvalidStateException(sprintf('Can not create DateTime object from source "%s" with format "%s".', $value, $format));
+			throw ServerResponseException::forInvalidDate($value, $format);
 		}
 
 		return $date;

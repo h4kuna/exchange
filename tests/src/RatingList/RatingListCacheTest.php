@@ -8,19 +8,28 @@ use Closure;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
+use GuzzleHttp\Psr7\Response;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
+use h4kuna\CriticalCache\PSR16\Locking\CacheLockingFactory;
 use h4kuna\CriticalCache\Utils\Dependency;
+use h4kuna\Dir\TempDir;
 use h4kuna\Exchange\Currency\Property;
+use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Download\SourceDownloadInterface;
+use h4kuna\Exchange\Fixtures\ApiClientFactory;
 use h4kuna\Exchange\RatingList\CacheEntity;
 use h4kuna\Exchange\RatingList\RatingList;
 use h4kuna\Exchange\RatingList\RatingListCache;
 use Mockery\MockInterface;
+use Nette\Utils\FileSystem;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\SimpleCache\CacheInterface;
+use StrictPhp\HttpClients\Clients\Mock\MockClient;
 use Tester\Assert;
 use Tester\TestCase;
 use function mock;
+use function uniqid;
+use const TEMP_DIR;
 
 final class RatingListCacheTest extends TestCase
 {
@@ -146,6 +155,25 @@ final class RatingListCacheTest extends TestCase
 		$ratingListCache = new RatingListCache($cacheLocking, $source);
 
 		Assert::exception(static fn () => $ratingListCache->build(new CacheEntity()), ClientExceptionInterface::class);
+	}
+
+	public function testStoredRatesAreUsedWhenServiceIsDown(): void
+	{
+		$client = new MockClient([
+			ApiClientFactory::response('cnb.json'),
+			new Response(503, [], '<html>'),
+		]);
+		$tempDir = new TempDir(TEMP_DIR . '/' . uniqid('exchange', true));
+		$ratingListCache = new RatingListCache(
+			(new CacheLockingFactory($tempDir))->create(),
+			new SourceDownload(ApiClientFactory::create($client)),
+		);
+
+		Assert::true($ratingListCache->rebuild(new CacheEntity()));
+		Assert::false($ratingListCache->rebuild(new CacheEntity()));
+		Assert::same(24.215, $ratingListCache->build(new CacheEntity())->get('EUR')->getRate());
+
+		FileSystem::delete($tempDir->getDir());
 	}
 
 	private static function createSourceDownload(): MockInterface&SourceDownloadInterface

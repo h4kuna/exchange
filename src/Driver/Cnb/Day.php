@@ -4,21 +4,14 @@ namespace h4kuna\Exchange\Driver\Cnb;
 
 use DateTimeInterface;
 use DateTimeZone;
+use h4kuna\Exchange\ApiClient;
 use h4kuna\Exchange\Download\SourceData;
 use h4kuna\Exchange\Driver\Source;
+use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Utils;
-use Psr\Http\Message\ResponseInterface;
-use function assert;
-use function explode;
-use function floatval;
-use function http_build_query;
-use function intval;
-use function is_string;
 
 class Day implements Source
 {
-
-	public static string $url = 'https://www.cnb.cz/cs/financni_trhy/devizovy_trh/kurzy_devizoveho_trhu/denni_kurz.txt';
 
 	private DateTimeZone $timeZone;
 
@@ -36,42 +29,26 @@ class Day implements Source
 		return $this->timeZone;
 	}
 
-	public function makeUrl(?DateTimeInterface $date): string
+	/**
+	 * @throws ServerResponseException
+	 */
+	public function download(
+		ApiClient $apiClient,
+		?DateTimeInterface $date,
+	): SourceData
 	{
-		$url = self::$url;
+		$response = $apiClient->cnb()->daily($date);
 
-		if ($date === null) {
-			return $url;
+		// CZK is not in the response
+		$properties = [new Property(1, 1.0, 'CZK', 'Česká Republika', 'koruna')];
+		foreach ($response->rates as $rate) {
+			$properties[] = new Property($rate->amount, $rate->rate, $rate->currencyCode, $rate->country, $rate->currency);
 		}
 
-		return "$url?" . http_build_query([
-				'date' => $date->format('d.m.Y'),
-			]);
-	}
-
-	public function createSourceData(ResponseInterface $response): SourceData
-	{
-		$data = $response->getBody()->getContents();
-		$list = explode("\n", Utils::stroke2point($data));
-		$list[1] = 'Česká Republika|koruna|1|CZK|1';
-
-		$date = Utils::createFromFormat('!d.m.Y', explode(' ', $list[0])[0], $this->timeZone);
-		unset($list[0]);
-
-		return new SourceData($date, $this->refresh, $list);
-	}
-
-	public function createProperty(mixed $row): Property
-	{
-		assert(is_string($row));
-		$currency = explode('|', $row);
-
-		return new Property(
-			intval($currency[2]),
-			floatval($currency[4]),
-			$currency[3],
-			$currency[0],
-			$currency[1],
+		return new SourceData(
+			Utils::createFromFormat('!Y-m-d', $response->validFor, $this->timeZone),
+			$this->refresh,
+			$properties,
 		);
 	}
 

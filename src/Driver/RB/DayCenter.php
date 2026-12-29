@@ -2,14 +2,14 @@
 
 namespace h4kuna\Exchange\Driver\RB;
 
-use SimpleXMLElement;
+use h4kuna\Exchange\Api\RB\Rate;
 
 final class DayCenter extends Day
 {
 
-	protected function rate(SimpleXMLElement $element): SimpleXMLElement
+	protected function rate(Rate $rate): float
 	{
-		return $element->exchangeRateCenter;
+		return $rate->center;
 	}
 
 }

@@ -7,12 +7,10 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use GuzzleHttp\Psr7\Response;
-use h4kuna\Exchange\Exceptions\XmlResponseFailedException;
+use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Utils;
 use Tester\Assert;
 use Tester\TestCase;
-use function file_get_contents;
 
 require __DIR__ . '/../bootstrap.php';
 
@@ -176,11 +174,16 @@ final class UtilsTest extends TestCase
 		Assert::same($expected, Utils::toImmutable($date, new DateTimeZone('Europe/Prague'))?->format(DateTimeInterface::RFC3339));
 	}
 
-	public function testCreateSimpleXMLElement(): void
+	public function testCreateFromFormat(): void
 	{
-		$response = new Response(403, body: (string) file_get_contents(__DIR__ . '/../Fixtures/rb.failed.no.xml.html'));
+		$timeZone = new DateTimeZone('Europe/Prague');
 
-		Assert::exception(static fn () => Utils::createSimpleXMLElement($response), XmlResponseFailedException::class, '403');
+		Assert::same('2022-12-21T00:00:00+01:00', Utils::createFromFormat('!Y-m-d', '2022-12-21', $timeZone)->format(DateTimeInterface::RFC3339));
+		Assert::exception(
+			static fn () => Utils::createFromFormat('!Y-m-d', '21.12.2022', $timeZone),
+			ServerResponseException::class,
+			'Can not create DateTime object from source "21.12.2022" with format "!Y-m-d".',
+		);
 	}
 
 }

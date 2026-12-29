@@ -1,0 +1,160 @@
+<?php declare(strict_types = 1);
+
+namespace h4kuna\Exchange\Tests\Download;
+
+require_once __DIR__ . '/../../bootstrap.php';
+
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
+use GuzzleHttp\Psr7\Response;
+use h4kuna\Exchange\Currency\Property;
+use h4kuna\Exchange\CurrencyInterface;
+use h4kuna\Exchange\Download\SourceDownload;
+use h4kuna\Exchange\Driver\Cnb\Day as CnbDay;
+use h4kuna\Exchange\Driver\Cnb\Property as CnbProperty;
+use h4kuna\Exchange\Driver\Ecb\Day as EcbDay;
+use h4kuna\Exchange\Driver\RB\DayBuy;
+use h4kuna\Exchange\Driver\RB\DayCenter;
+use h4kuna\Exchange\Driver\RB\DaySell;
+use h4kuna\Exchange\Driver\Source;
+use h4kuna\Exchange\Exceptions\InvalidStateException;
+use h4kuna\Exchange\Fixtures\ApiClientFactory;
+use h4kuna\Exchange\RatingList\RatingListInterface;
+use StrictPhp\HttpClients\Clients\Mock\MockClient;
+use Tester\Assert;
+use Tester\TestCase;
+use function iterator_to_array;
+
+/**
+ * @testCase
+ */
+final class SourceDownloadTest extends TestCase
+{
+
+	public function testCnb(): void
+	{
+		$ratingList = self::download('cnb.json', new CnbDay(), null, []);
+
+		Assert::equal([
+			'CZK' => new CnbProperty(1, 1.0, 'CZK', 'Česká Republika', 'koruna'),
+			'AUD' => new CnbProperty(1, 15.269, 'AUD', 'Austrálie', 'dolar'),
+			'EUR' => new CnbProperty(1, 24.215, 'EUR', 'EMU', 'euro'),
+			'JPY' => new CnbProperty(100, 17.261, 'JPY', 'Japonsko', 'jen'),
+			'USD' => new CnbProperty(1, 22.766, 'USD', 'USA', 'dolar'),
+		], iterator_to_array($ratingList));
+		Assert::same('2022-12-21T00:00:00+01:00', $ratingList->getDate()->format(DateTimeInterface::RFC3339));
+		Assert::null($ratingList->getRequest());
+
+		$expire = new DateTimeImmutable('today 15:00', new DateTimeZone('Europe/Prague'));
+		Assert::same($expire->getTimestamp(), $ratingList->getExpire()?->getTimestamp());
+	}
+
+	public function testPastDoesNotExpire(): void
+	{
+		$ratingList = self::download('cnb.json', new CnbDay(), new DateTimeImmutable('2022-12-21'), []);
+
+		Assert::null($ratingList->getExpire());
+		Assert::same('2022-12-21', $ratingList->getRequest()?->format('Y-m-d'));
+	}
+
+	public function testAllowedCurrencies(): void
+	{
+		$ratingList = self::download('cnb.json', new CnbDay(), null, ['EUR' => 0, 'CZK' => 1]);
+
+		Assert::same(['CZK' => 1.0, 'EUR' => 24.215], self::rates($ratingList));
+	}
+
+	public function testEcb(): void
+	{
+		$ratingList = self::download('ecb.xml', new EcbDay(), null, ['CZK' => 0, 'EUR' => 1, 'USD' => 2]);
+
+		Assert::equal([
+			'USD' => new Property(1, 1 / 1.0636, 'USD'),
+			'CZK' => new Property(1, 1 / 24.218, 'CZK'),
+			'EUR' => new Property(1, 1.0, 'EUR'),
+		], iterator_to_array($ratingList));
+		Assert::same('2022-12-21T00:00:00+01:00', $ratingList->getDate()->format(DateTimeInterface::RFC3339));
+	}
+
+	public function testEcbDoesNotSupportHistory(): void
+	{
+		Assert::exception(
+			static fn () => self::download('ecb.xml', new EcbDay(), new DateTimeImmutable('2022-12-21'), []),
+			InvalidStateException::class,
+			'Ecb does not support history.',
+		);
+	}
+
+	/**
+	 * @return array<array{Source, array<string, float>}>
+	 */
+	protected function provideRb(): array
+	{
+		return [
+			[new DayBuy(), ['EUR' => 23.5, 'CZK' => 1.0]], // JPY is not offered
+			[new DayCenter(), ['EUR' => 24.5, 'JPY' => 14.1 / 100, 'CZK' => 1.0]],
+			[new DaySell(), ['EUR' => 25.5, 'JPY' => 14.6 / 100, 'CZK' => 1.0]],
+		];
+	}
+
+	/**
+	 * @param array<string, float> $expected
+	 *
+	 * @dataProvider provideRb
+	 */
+	public function testRb(
+		Source $source,
+		array $expected,
+	): void
+	{
+		$ratingList = self::download('rb.xml', $source, null, []);
+
+		Assert::same($expected, self::rates($ratingList));
+		Assert::same('2026-12-23T15:17:00+01:00', $ratingList->getDate()->format(DateTimeInterface::RFC3339));
+	}
+
+	public function testEveryCallDownloadsCurrentRates(): void
+	{
+		$client = new MockClient([
+			ApiClientFactory::response('cnb.json'),
+			new Response(200, [], '{"rates":[{"validFor":"2022-12-22","amount":1,"currencyCode":"EUR","rate":25}]}'),
+		]);
+		$sourceDownload = new SourceDownload(ApiClientFactory::create($client));
+
+		Assert::same(24.215, $sourceDownload->execute(new CnbDay(), null)->get('EUR')->getRate());
+		Assert::same(25.0, $sourceDownload->execute(new CnbDay(), null)->get('EUR')->getRate());
+	}
+
+	/**
+	 * @param array<string, int> $allowedCurrencies
+	 */
+	private static function download(
+		string $file,
+		Source $source,
+		?DateTimeInterface $date,
+		array $allowedCurrencies,
+	): RatingListInterface
+	{
+		$apiClient = ApiClientFactory::create(new MockClient(ApiClientFactory::response($file)));
+
+		return (new SourceDownload($apiClient, $allowedCurrencies))->execute($source, $date);
+	}
+
+	/**
+	 * @return array<string, float>
+	 */
+	private static function rates(RatingListInterface $ratingList): array
+	{
+		$rates = [];
+		foreach ($ratingList as $code => $property) {
+			Assert::type(CurrencyInterface::class, $property);
+			$rates[$code] = $property->getRate();
+		}
+
+		return $rates;
+	}
+
+}
+
+(new SourceDownloadTest())->run();

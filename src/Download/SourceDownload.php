@@ -3,33 +3,24 @@
 namespace h4kuna\Exchange\Download;
 
 use DateTime;
-use DateTimeImmutable;
 use DateTimeInterface;
+use h4kuna\Exchange\ApiClient;
+use h4kuna\Exchange\CurrencyInterface;
 use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\RatingList\RatingList;
 use h4kuna\Exchange\RatingList\RatingListInterface;
 use h4kuna\Exchange\Utils;
-use Psr\Http\Client\ClientInterface;
-use Psr\Http\Message\RequestFactoryInterface;
-use Psr\Http\Message\RequestInterface;
-use ReflectionClass;
+use function array_key_exists;
 use function sprintf;
 
 final class SourceDownload implements SourceDownloadInterface
 {
 
 	/**
-	 * @var array<string, SourceData>
-	 */
-	private array $cache = [];
-
-
-	/**
 	 * @param array<string, int> $allowedCurrencies
 	 */
 	public function __construct(
-		private ClientInterface $client,
-		private RequestFactoryInterface $requestFactory,
+		private ApiClient $apiClient,
 		private array $allowedCurrencies = [],
 	)
 	{
@@ -41,57 +32,34 @@ final class SourceDownload implements SourceDownloadInterface
 	): RatingListInterface
 	{
 		$date = Utils::toImmutable($date, $sourceExchange->getTimeZone());
-		$key = self::makeKey($sourceExchange, $date);
+		$sourceData = $sourceExchange->download($this->apiClient, $date);
 
-		$sourceData = $this->cache[$key]
-			?? $this->cache[$key] = $sourceExchange->createSourceData(
-				$this->client->sendRequest(
-					$this->createRequest($sourceExchange, $date),
-				),
-			);
-
-		$expire = $date === null ? new DateTime($sourceData->refresh . sprintf(', +%s seconds', Utils::CacheMinutes), $sourceExchange->getTimeZone()) : null;
+		$expire = null;
+		if ($date === null) {
+			$expire = new DateTime($sourceData->refresh . sprintf(', +%s seconds', Utils::CacheMinutes), $sourceExchange->getTimeZone());
+		}
 
 		$properties = [];
-		foreach ($sourceData->properties as $item) {
-			$property = $sourceExchange->createProperty($item);
-			if ($property->getRate() === 0.0 || ($this->allowedCurrencies !== [] && isset($this->allowedCurrencies[$property->getCode()]) === false)) {
-				continue;
+		foreach ($sourceData->properties as $property) {
+			if ($this->isUsable($property)) {
+				$properties[$property->getCode()] = $property;
 			}
-
-			$properties[$property->getCode()] = $property;
 		}
 
 		return new RatingList($sourceData->date, $date, $expire, $properties);
 	}
 
-	private static function makeKey(
-		Source $sourceExchange,
-		?DateTimeImmutable $date,
-	): string
+	private function isUsable(CurrencyInterface $property): bool
 	{
-		$rf = new ReflectionClass($sourceExchange);
-		do {
-			$class = $rf->getName();
-			$rf = $rf->getParentClass();
-		} while ($rf !== false);
-
-		if ($date === null) {
-			$date = new DateTimeImmutable('now', $sourceExchange->getTimeZone());
+		if ($property->getRate() === 0.0) {
+			return false;
 		}
 
-		return $class . '.' . $date->format(Utils::DateFormat);
-	}
+		if ($this->allowedCurrencies === []) {
+			return true;
+		}
 
-	private function createRequest(
-		Source $sourceExchange,
-		?DateTimeInterface $date,
-	): RequestInterface
-	{
-		$request = $this->requestFactory->createRequest('GET', $sourceExchange->makeUrl($date));
-		$request->withHeader('X-Powered-By', 'h4kuna/exchange');
-
-		return $request;
+		return array_key_exists($property->getCode(), $this->allowedCurrencies);
 	}
 
 }

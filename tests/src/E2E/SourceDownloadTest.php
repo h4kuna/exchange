@@ -9,6 +9,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
+use h4kuna\Exchange\ApiClient;
 use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Driver\Cnb\Day as CnbDay;
@@ -18,6 +19,8 @@ use h4kuna\Exchange\Driver\RB\DayBuy;
 use h4kuna\Exchange\Driver\RB\DayCenter;
 use h4kuna\Exchange\Driver\RB\DaySell;
 use h4kuna\Exchange\Exceptions\InvalidStateException;
+use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
+use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 use h4kuna\Exchange\Utils;
 use Tester\Assert;
 use Tester\TestCase;
@@ -202,7 +205,7 @@ final class SourceDownloadTest extends TestCase
 	 */
 	private static function createSourceDownload(?array $allowedCurrencies = null): SourceDownload
 	{
-		return new SourceDownload(new Client(), new HttpFactory(), Utils::transformCurrencies($allowedCurrencies ?? [
+		return new SourceDownload(new ApiClient(new Client(), new HttpFactory(), new JsonHydrator(), new XmlHydrator()), Utils::transformCurrencies($allowedCurrencies ?? [
 			'CZK',
 			'EUR',
 			'USD',
