@@ -17,9 +17,7 @@ use h4kuna\Exchange\RatingList\RatingListCache;
 use Mockery\MockInterface;
 use Tester\Assert;
 use Tester\TestCase;
-use TypeError;
 use function mock;
-use const E_WARNING;
 
 final class ExchangeTest extends TestCase
 {
@@ -41,13 +39,10 @@ final class ExchangeTest extends TestCase
 		Assert::same(26.0, $exchange->change(1, 'EUR', 'CZK'));
 		Assert::same(50.0, $exchange->change(100, 'USD', 'EUR'));
 
-		Assert::exception(static function () use ($exchange): void {
-			Assert::error(static fn () => $exchange->change(100, 'BBB', 'EUR'), E_WARNING);
-		}, TypeError::class);
+		Assert::same(50.0, $exchange->change(100, 'usd', 'eur'));
 
-		Assert::exception(static function () use ($exchange): void {
-			Assert::error(static fn () => $exchange->change(100, 'USD', ''), E_WARNING);
-		}, TypeError::class);
+		Assert::exception(static fn () => $exchange->change(100, 'BBB', 'EUR'), UnknownCurrencyException::class, 'BBB');
+		Assert::exception(static fn () => $exchange->change(100, 'USD', ''), UnknownCurrencyException::class, '[empty string]');
 	}
 
 	public function testIteratorAggregate(): void

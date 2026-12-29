@@ -47,6 +47,8 @@ class Exchange implements IteratorAggregate, ArrayAccess
 
 	/**
 	 * Transfer number by exchange rate.
+	 *
+	 * @throws UnknownCurrencyException
 	 */
 	public function change(
 		float|int|null $price,
@@ -67,14 +69,28 @@ class Exchange implements IteratorAggregate, ArrayAccess
 		return (float) $price;
 	}
 
+	/**
+	 * @throws UnknownCurrencyException
+	 */
 	public function getFrom(?string $from = null): CurrencyInterface
 	{
-		return $from === null ? $this->from : $this->ratingList->get($from);
+		if ($from === null) {
+			return $this->from;
+		}
+
+		return $this->get($from);
 	}
 
+	/**
+	 * @throws UnknownCurrencyException
+	 */
 	public function getTo(?string $to = null): CurrencyInterface
 	{
-		return $to === null ? $this->to : $this->ratingList->get($to);
+		if ($to === null) {
+			return $this->to;
+		}
+
+		return $this->get($to);
 	}
 
 	public function isValid(): bool

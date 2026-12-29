@@ -34,7 +34,6 @@ use h4kuna\Exchange\RatingList\RatingList;
 
 echo $exchange->change(100) . PHP_EOL; // EUR -> USD = 125.0
 
-// use only upper case
 echo $exchange->change(100, 'CZK') . PHP_EOL; // CZK -> USD = 5.0
 echo $exchange->change(100, null, 'CZK') . PHP_EOL; // EUR -> CZK = 2500.0
 echo $exchange->change(100, 'USD', 'CZK') . PHP_EOL; // USD -> CZK = 2000.0
