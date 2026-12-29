@@ -8,7 +8,7 @@ CNB rates are downloaded from its [JSON API](https://api.cnb.cz/cnbapi/swagger-u
 
 **Do you use only `ExchangeFactory`, `Exchange`, `CacheEntity` and the built-in drivers?** They are created and called the same way as in v7.1. Check only [`isValid()` and unknown currencies](#behaviour-changes).
 
-**Do you have your own driver, or do you create `SourceDownload` or `RatingListCache` yourself?** Continue with [API changes](#api-changes).
+**Do you have your own driver, do you create `SourceDownload` or `RatingListCache` yourself, or do you use the properties `$rate` and `$code` of a currency?** Continue with [API changes](#api-changes).
 
 The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, the cache of v7.1 is not used.
 
@@ -31,6 +31,8 @@ The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, 
 | `SourceData::$properties` is `iterable` | list of `CurrencyInterface`, the class is readonly |
 | static `$url` of the drivers | static `$url` of `CnbEndpoint`, `EcbEndpoint` and `RBEndpoint` |
 | `XmlResponseFailedException` | `ServerResponseException` |
+| `Property::$rate`, `Property::$code` | `Property::getRate()`, `Property::getCode()` |
+| other public properties of `Property`, `Exchange::$ratingList` and `CacheEntity` | readonly |
 | `Utils::stroke2point()`, `Utils::createSimpleXMLElement()` | removed |
 
 An example of a driver is in the [readme](./README.md#own-driver).

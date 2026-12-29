@@ -8,10 +8,7 @@ use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\Utils;
 use function str_replace;
 
-/**
- * readonly php 8.2+
- */
-final class CacheEntity
+final readonly class CacheEntity
 {
 
 	public ?DateTimeInterface $date;

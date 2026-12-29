@@ -76,7 +76,7 @@ final class SourceDownloadTest extends TestCase
 			$buyRate = $buyRates[$code];
 			assert($centerRate instanceof Property && $sellRate instanceof Property && $buyRate instanceof Property);
 			Assert::same(1, $centerRate->foreign);
-			Assert::same($code, $centerRate->code);
+			Assert::same($code, $centerRate->getCode());
 			Assert::true($buyRate->home < $centerRate->home);
 			Assert::true($centerRate->home < $sellRate->home);
 		}

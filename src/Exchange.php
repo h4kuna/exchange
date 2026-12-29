@@ -11,7 +11,6 @@ use function strtoupper;
 /**
  * @implements IteratorAggregate<string, CurrencyInterface>
  * @implements ArrayAccess<string, CurrencyInterface>
- * properties become readonly
  *
  * @since 2009-06-22 - version 0.5
  */
@@ -28,7 +27,7 @@ class Exchange implements IteratorAggregate, ArrayAccess
 	 */
 	public function __construct(
 		string|CurrencyInterface $from,
-		public RatingListInterface $ratingList,
+		public readonly RatingListInterface $ratingList,
 		string|CurrencyInterface|null $to = null,
 	)
 	{

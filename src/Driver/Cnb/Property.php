@@ -11,8 +11,8 @@ final class Property extends CurrencyProperty
 		int $foreign,
 		float $home,
 		string $code,
-		public string $country,
-		public string $name,
+		public readonly string $country,
+		public readonly string $name,
 	)
 	{
 		parent::__construct($foreign, $home, $code);

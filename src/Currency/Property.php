@@ -7,24 +7,15 @@ use h4kuna\Exchange\CurrencyInterface;
 class Property implements CurrencyInterface
 {
 
-	/**
-	 * @deprecated become private, use getRate() method
-	 */
-	public float $rate;
-
-	/**
-	 * @deprecated become private, use getCode() method
-	 */
-	public string $code;
+	private readonly float $rate;
 
 
 	public function __construct(
-		public int $foreign,
-		public float $home,
-		string $code,
+		public readonly int $foreign,
+		public readonly float $home,
+		private readonly string $code,
 	)
 	{
-		$this->code = $code;
 		$this->rate = $this->foreign === 0 ? 0.0 : $this->home / $this->foreign;
 	}
 
