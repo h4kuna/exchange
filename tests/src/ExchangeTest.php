@@ -62,6 +62,8 @@ final class ExchangeTest extends TestCase
 		$exchange = self::createExchange();
 		Assert::same('EUR', $exchange['EUR']->getCode());
 		Assert::true(isset($exchange['EUR']));
+		Assert::true(isset($exchange['eur']));
+		Assert::same('EUR', ($exchange['eur'] ?? null)?->getCode());
 		Assert::false(isset($exchange['CCC']));
 
 		Assert::exception(static function () use ($exchange): void {

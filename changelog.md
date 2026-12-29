@@ -46,6 +46,7 @@ An example of a driver is in the [readme](./README.md#own-driver).
 - when CNB or ECB publishes the rates late, the old ones are returned and new ones are tried every 30 minutes, not the next day
 - more factories with different `allowedCurrencies` may share one cache, they overwrote the rates of each other
 - the requested date is converted to the time zone of the bank also for the cache key, rates of another day could be returned
+- `isset($exchange['eur'])` accepts lower case codes like `$exchange['eur']`
 - rates missing in the cache are downloaded again instead of the exception `Cache is broken.`
 - header `X-Powered-By` is really sent
 
