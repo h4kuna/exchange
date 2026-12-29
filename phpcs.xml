@@ -24,11 +24,6 @@
 		<exclude-pattern>src/Driver/Ecb/Day.php</exclude-pattern>
 	</rule>
 
-	<!-- helper function for tests -->
-	<rule ref="Squiz.Functions.GlobalFunction">
-		<exclude-pattern>tests/bootstrap.php</exclude-pattern>
-	</rule>
-
 	<!-- ForbiddenAnnotations without PHPUnit annotations -->
 	<rule ref="SlevomatCodingStandard.Commenting.ForbiddenAnnotations">
 		<properties>
