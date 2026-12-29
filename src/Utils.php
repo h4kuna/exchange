@@ -56,6 +56,26 @@ final class Utils
 		return $date->format(self::DateFormat) >= (self::now($timeZone))->format(self::DateFormat);
 	}
 
+	/**
+	 * The rates for today should have been published, but they were not. A holiday looks the same.
+	 */
+	public static function isLate(
+		DateTimeImmutable $validFor,
+		DateTimeImmutable $refresh,
+		DateTimeImmutable $now,
+	): bool
+	{
+		if ($now < $refresh) {
+			return false;
+		}
+
+		if ((int) $now->format('N') > 5) { // weekend
+			return false;
+		}
+
+		return $validFor->format(self::DateFormat) < $now->format(self::DateFormat);
+	}
+
 	public static function now(DateTimeZone $timeZone): DateTimeImmutable
 	{
 		return new DateTimeImmutable('now', $timeZone);

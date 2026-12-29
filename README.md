@@ -152,3 +152,5 @@ $ratingListCache->rebuild(new CacheEntity(null, new Day));
 ```
 
 In the example, `h4kuna\Exchange\Driver\Cnb\Day` has the refresh time 14:30, so the cache expires at 15:00. Run the cron every day at 14:32.
+
+If CNB has not published the rates of the current working day after the refresh time yet, the old rates are returned and new ones are downloaded again after 30 minutes. It also applies to holidays, when no new rates are published.

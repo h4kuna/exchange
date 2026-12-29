@@ -2,6 +2,7 @@
 
 namespace h4kuna\Exchange\Driver\Cnb;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use h4kuna\Exchange\ApiClient;
@@ -45,11 +46,28 @@ class Day implements Source
 			$properties[] = new Property($rate->amount, $rate->rate, $rate->currencyCode, $rate->country, $rate->currency);
 		}
 
-		return new SourceData(
-			Utils::createFromFormat('!Y-m-d', $response->validFor, $this->timeZone),
-			$this->refresh,
-			$properties,
-		);
+		$validFor = Utils::createFromFormat('!Y-m-d', $response->validFor, $this->timeZone);
+
+		return new SourceData($validFor, $this->nextRefresh($date, $validFor), $properties);
+	}
+
+	/**
+	 * CNB may publish the rates later than expected, old rates must not be stored until the next day.
+	 */
+	private function nextRefresh(
+		?DateTimeInterface $date,
+		DateTimeImmutable $validFor,
+	): string
+	{
+		if ($date !== null) {
+			return $this->refresh;
+		}
+
+		if (Utils::isLate($validFor, new DateTimeImmutable($this->refresh, $this->timeZone), Utils::now($this->timeZone))) {
+			return 'now';
+		}
+
+		return $this->refresh;
 	}
 
 }

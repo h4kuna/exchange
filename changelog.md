@@ -16,6 +16,7 @@
 - **BC break:** `Exchange::change()`, `getFrom()` and `getTo()` throw `UnknownCurrencyException` for an unknown currency instead of `TypeError`, lower case codes are accepted
 - the requested date is converted to the time zone of the source also for the cache key, rates of another day could be returned
 - all currencies are stored in the cache and filtered after loading, more factories with different `allowedCurrencies` may share it
+- `Driver\Cnb\Day` returns old rates and tries to download new ones every 30 minutes when CNB publishes them late, old rates were cached until the next day
 - the last stored rates are used also when the service responds with an error status, broken content or without rates
 - `RatingListCache::build()` downloads the rates again when they are missing in the cache, instead of the exception `Cache is broken.`
 - `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory

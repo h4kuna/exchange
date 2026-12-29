@@ -23,6 +23,7 @@ use h4kuna\Exchange\Fixtures\ApiClientFactory;
 use h4kuna\Exchange\RatingList\RatingListInterface;
 use StrictPhp\HttpClients\Clients\Mock\MockClient;
 use Tester\Assert;
+use Tester\Environment;
 use Tester\TestCase;
 use function array_intersect_key;
 use function array_key_last;
@@ -36,7 +37,7 @@ final class SourceDownloadTest extends TestCase
 
 	public function testCnb(): void
 	{
-		$ratingList = self::download('cnb.json', new CnbDay(), null);
+		$ratingList = self::download('cnb.json', new CnbDay(refresh: 'tomorrow 14:30:00'), null);
 
 		Assert::equal([
 			'CZK' => new CnbProperty(1, 1.0, 'CZK', 'Česká Republika', 'koruna'),
@@ -48,8 +49,24 @@ final class SourceDownloadTest extends TestCase
 		Assert::same('2022-12-21T00:00:00+01:00', $ratingList->getDate()->format(DateTimeInterface::RFC3339));
 		Assert::null($ratingList->getRequest());
 
-		$expire = new DateTimeImmutable('today 15:00', new DateTimeZone('Europe/Prague'));
+		$expire = new DateTimeImmutable('tomorrow 15:00', new DateTimeZone('Europe/Prague'));
 		Assert::same($expire->getTimestamp(), $ratingList->getExpire()?->getTimestamp());
+	}
+
+	public function testCnbOldRatesExpireSoon(): void
+	{
+		$timeZone = new DateTimeZone('Europe/Prague');
+		$before = new DateTimeImmutable('now', $timeZone);
+		if ((int) $before->format('N') > 5) {
+			Environment::skip('New rates are not expected at the weekend.');
+		}
+
+		$expire = self::download('cnb.json', new CnbDay(refresh: 'today 00:00:00'), null)->getExpire();
+		$after = new DateTimeImmutable('now', $timeZone);
+
+		Assert::notNull($expire);
+		Assert::true($expire >= $before->modify('+30 minutes'));
+		Assert::true($expire <= $after->modify('+30 minutes'));
 	}
 
 	public function testPastDoesNotExpire(): void

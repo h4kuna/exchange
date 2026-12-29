@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../bootstrap.php';
 use Closure;
 use DateTime;
 use DateTimeImmutable;
+use DateTimeZone;
 use Exception;
 use GuzzleHttp\Psr7\Response;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
@@ -16,6 +17,7 @@ use h4kuna\Dir\TempDir;
 use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Download\SourceDownloadInterface;
+use h4kuna\Exchange\Driver\Cnb\Day;
 use h4kuna\Exchange\Fixtures\ApiClientFactory;
 use h4kuna\Exchange\RatingList\CacheEntity;
 use h4kuna\Exchange\RatingList\RatingList;
@@ -174,6 +176,34 @@ final class RatingListCacheTest extends TestCase
 		Assert::true($ratingListCache->rebuild(new CacheEntity()));
 		Assert::false($ratingListCache->rebuild(new CacheEntity()));
 		Assert::same(24.215, $ratingListCache->build(new CacheEntity())->get('EUR')->getRate());
+
+		FileSystem::delete($tempDir->getDir());
+	}
+
+	public function testOldRatesAreReturnedUntilNewArePublished(): void
+	{
+		$rates = static fn (string $validFor, int $rate): Response => new Response(
+			200,
+			[],
+			"{\"rates\":[{\"validFor\":\"$validFor\",\"amount\":1,\"currencyCode\":\"EUR\",\"rate\":$rate}]}",
+		);
+		$today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Prague')))->format('Y-m-d');
+		$client = new MockClient([
+			$rates('2022-12-21', 24), // new rates are not published yet
+			new Response(503, [], '<html>'),
+			$rates('2022-12-21', 24),
+			$rates($today, 25),
+		]);
+		$tempDir = new TempDir(TEMP_DIR . '/' . uniqid('exchange', true));
+		$cache = (new CacheLockingFactory($tempDir))->create();
+		$ratingListCache = new RatingListCache($cache, new SourceDownload(ApiClientFactory::create($client)));
+		$cacheEntity = new CacheEntity(null, new Day(refresh: 'today 00:00:00')); // the time of refresh has passed
+
+		foreach ([24.0, 24.0, 24.0, 25.0] as $expected) {
+			Assert::same($expected, $ratingListCache->build($cacheEntity)->get('EUR')->getRate());
+			Assert::same($expected, $ratingListCache->build($cacheEntity)->get('EUR')->getRate()); // from the cache
+			$cache->delete($cacheEntity->cacheKeyTtl); // 30 minutes later
+		}
 
 		FileSystem::delete($tempDir->getDir());
 	}

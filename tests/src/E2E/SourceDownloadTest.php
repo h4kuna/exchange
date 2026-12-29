@@ -23,6 +23,7 @@ use h4kuna\Exchange\Exceptions\InvalidStateException;
 use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 use h4kuna\Exchange\RatingList\RatingListInterface;
+use h4kuna\Exchange\Utils;
 use Tester\Assert;
 use Tester\TestCase;
 use function array_intersect_key;
@@ -89,8 +90,12 @@ final class SourceDownloadTest extends TestCase
 
 		$rateList = $source->execute(new CnbDay(), null);
 
-		$actual = new DateTimeImmutable('today 15:00', new DateTimeZone('Europe/Prague'));
-		Assert::same(self::format($actual), self::format($rateList->getExpire()));
+		$timeZone = new DateTimeZone('Europe/Prague');
+		if (Utils::isLate($rateList->getDate(), new DateTimeImmutable('today 14:30', $timeZone), Utils::now($timeZone))) {
+			Assert::true($rateList->getExpire() <= new DateTimeImmutable('+30 minutes')); // holiday or late publication
+		} else {
+			Assert::same(self::format(new DateTimeImmutable('today 15:00', $timeZone)), self::format($rateList->getExpire()));
+		}
 		Assert::null($rateList->getRequest());
 		Assert::same([
 			'CZK',

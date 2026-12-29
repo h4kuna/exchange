@@ -190,6 +190,37 @@ final class UtilsTest extends TestCase
 		Assert::same($expected, Utils::toImmutable($date, new DateTimeZone('Europe/Prague'))?->format(DateTimeInterface::RFC3339));
 	}
 
+	/**
+	 * @return array<string, array{string, string, bool}>
+	 */
+	protected function provideIsLate(): array
+	{
+		return [
+			'before refresh' => ['2026-12-28', '2026-12-29 14:29:59', false],
+			'late' => ['2026-12-28', '2026-12-29 14:30:00', true],
+			'late in the evening' => ['2026-12-28', '2026-12-29 23:59:59', true],
+			'published' => ['2026-12-29', '2026-12-29 14:32:00', false],
+			'friday' => ['2026-12-31', '2027-01-01 15:00:00', true],
+			'saturday' => ['2027-01-01', '2027-01-02 15:00:00', false],
+			'sunday' => ['2027-01-01', '2027-01-03 15:00:00', false],
+			'monday before refresh' => ['2027-01-01', '2027-01-04 09:00:00', false],
+		];
+	}
+
+	/**
+	 * @dataProvider provideIsLate
+	 */
+	public function testIsLate(
+		string $validFor,
+		string $now,
+		bool $expected,
+	): void
+	{
+		$now = new DateTimeImmutable($now);
+
+		Assert::same($expected, Utils::isLate(new DateTimeImmutable($validFor), $now->setTime(14, 30), $now));
+	}
+
 	public function testCreateFromFormat(): void
 	{
 		$timeZone = new DateTimeZone('Europe/Prague');
