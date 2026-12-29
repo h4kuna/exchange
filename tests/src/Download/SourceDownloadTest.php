@@ -53,7 +53,24 @@ final class SourceDownloadTest extends TestCase
 		Assert::same($expire->getTimestamp(), $ratingList->getExpire()?->getTimestamp());
 	}
 
-	public function testCnbOldRatesExpireSoon(): void
+	/**
+	 * @return array<array{string, Source}>
+	 */
+	protected function provideOldRatesExpireSoon(): array
+	{
+		return [
+			['cnb.json', new CnbDay(refresh: 'today 00:00:00')],
+			['ecb.xml', new EcbDay(refresh: 'today 00:00:00')],
+		];
+	}
+
+	/**
+	 * @dataProvider provideOldRatesExpireSoon
+	 */
+	public function testOldRatesExpireSoon(
+		string $file,
+		Source $source,
+	): void
 	{
 		$timeZone = new DateTimeZone('Europe/Prague');
 		$before = new DateTimeImmutable('now', $timeZone);
@@ -61,7 +78,7 @@ final class SourceDownloadTest extends TestCase
 			Environment::skip('New rates are not expected at the weekend.');
 		}
 
-		$expire = self::download('cnb.json', new CnbDay(refresh: 'today 00:00:00'), null)->getExpire();
+		$expire = self::download($file, $source, null)->getExpire();
 		$after = new DateTimeImmutable('now', $timeZone);
 
 		Assert::notNull($expire);

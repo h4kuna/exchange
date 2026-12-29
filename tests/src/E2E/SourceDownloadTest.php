@@ -90,12 +90,7 @@ final class SourceDownloadTest extends TestCase
 
 		$rateList = $source->execute(new CnbDay(), null);
 
-		$timeZone = new DateTimeZone('Europe/Prague');
-		if (Utils::isLate($rateList->getDate(), new DateTimeImmutable('today 14:30', $timeZone), Utils::now($timeZone))) {
-			Assert::true($rateList->getExpire() <= new DateTimeImmutable('+30 minutes')); // holiday or late publication
-		} else {
-			Assert::same(self::format(new DateTimeImmutable('today 15:00', $timeZone)), self::format($rateList->getExpire()));
-		}
+		self::assertExpire(new DateTimeImmutable('today 14:30', new DateTimeZone('Europe/Prague')), $rateList);
 		Assert::null($rateList->getRequest());
 		Assert::same([
 			'CZK',
@@ -175,8 +170,7 @@ final class SourceDownloadTest extends TestCase
 
 		$rateList = $source->execute(new EcbDay(), null);
 
-		$actual = new DateTimeImmutable('today 00:30', new DateTimeZone('Europe/Berlin'));
-		Assert::same(self::format($actual), self::format($rateList->getExpire()));
+		self::assertExpire(new DateTimeImmutable('today 16:00', new DateTimeZone('Europe/Berlin')), $rateList);
 		Assert::null($rateList->getRequest());
 		Assert::same(['USD', 'CZK', 'EUR'], array_keys(self::rates($rateList)));
 	}
@@ -188,6 +182,18 @@ final class SourceDownloadTest extends TestCase
 
 			$source->execute(new EcbDay(), self::pastDate());
 		}, InvalidStateException::class, 'Ecb does not support history.');
+	}
+
+	private static function assertExpire(
+		DateTimeImmutable $refresh,
+		RatingListInterface $ratingList,
+	): void
+	{
+		if (Utils::isLate($ratingList->getDate(), $refresh, Utils::now($refresh->getTimezone()))) {
+			Assert::true($ratingList->getExpire() <= new DateTimeImmutable('+30 minutes')); // holiday or late publication
+		} else {
+			Assert::same(self::format($refresh->modify('+30 minutes')), self::format($ratingList->getExpire()));
+		}
 	}
 
 	private static function format(?DateTimeInterface $dateTime): string

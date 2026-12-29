@@ -181,9 +181,9 @@ use h4kuna\Exchange\ExchangeFactory;
 $exchangeFactory = new ExchangeFactory(tempDir: __DIR__ . '/temp');
 ```
 
-The cache of current rates expires 30 minutes after the refresh time of the driver, which is the `$refresh` argument of its constructor. For `Cnb\Day` it is `today 14:30:00`, so the cache expires at 15:00. Historical rates do not expire.
+The cache of current rates expires 30 minutes after the refresh time of the driver, which is the `$refresh` argument of its constructor. For `Cnb\Day` it is `today 14:30:00`, so the cache expires at 15:00, for `Ecb\Day` it is `today 16:00:00`. Historical rates do not expire.
 
-If CNB has not published new rates after the refresh time on a working day, the old ones are returned and the download is repeated after 30 minutes. A public holiday looks the same, so the download is repeated until midnight.
+If CNB or ECB has not published new rates after the refresh time on a working day, the old ones are returned and the download is repeated after 30 minutes. A public holiday looks the same, so the download is repeated until midnight.
 
 ### Rebuild by cron
 

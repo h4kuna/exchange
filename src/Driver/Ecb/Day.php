@@ -20,7 +20,7 @@ class Day implements Source
 
 	public function __construct(
 		string|DateTimeZone $timeZone = 'Europe/Berlin',
-		private string $refresh = 'midnight',
+		private string $refresh = 'today 16:00:00',
 	)
 	{
 		$this->timeZone = Utils::createTimeZone($timeZone);
@@ -54,11 +54,9 @@ class Day implements Source
 		// EUR is not in the response
 		$properties[] = new Property(1, 1.0, 'EUR');
 
-		return new SourceData(
-			Utils::createFromFormat('!Y-m-d', $response->time, $this->timeZone),
-			$this->refresh,
-			$properties,
-		);
+		$validFor = Utils::createFromFormat('!Y-m-d', $response->time, $this->timeZone);
+
+		return new SourceData($validFor, Utils::nextRefresh($validFor, $this->refresh, $this->timeZone), $properties);
 	}
 
 }

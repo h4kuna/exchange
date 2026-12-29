@@ -18,6 +18,7 @@ The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, 
 - **BC break:** `Exchange::change()`, `getFrom()` and `getTo()` throw `UnknownCurrencyException` for an unknown currency instead of `TypeError`. Lower case codes are accepted.
 - **BC break:** every failure of the bank throws `ServerResponseException`, it replaces `XmlResponseFailedException` and in the drivers also `InvalidStateException` for an unexpected format. It implements `Psr\Http\Client\ClientExceptionInterface`.
 - The built-in Guzzle client has a timeout: 5 seconds for the connection and 15 seconds for the whole request. Your own client keeps its settings.
+- `Driver\Ecb\Day` refreshes the rates at 16:00, when ECB publishes them, instead of midnight.
 - `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory.
 
 ### API changes
@@ -42,7 +43,7 @@ An example of a driver is in the [readme](./README.md#own-driver).
 ### Fixed
 
 - the last stored rates are used also when the bank responds with an error status, broken content or without rates
-- when CNB publishes the rates late, the old ones are returned and new ones are tried every 30 minutes, not the next day
+- when CNB or ECB publishes the rates late, the old ones are returned and new ones are tried every 30 minutes, not the next day
 - more factories with different `allowedCurrencies` may share one cache, they overwrote the rates of each other
 - the requested date is converted to the time zone of the bank also for the cache key, rates of another day could be returned
 - rates missing in the cache are downloaded again instead of the exception `Cache is broken.`

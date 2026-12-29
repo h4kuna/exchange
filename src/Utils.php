@@ -57,6 +57,22 @@ final class Utils
 	}
 
 	/**
+	 * The bank may publish the rates later than expected, old rates must not be stored until the next day.
+	 */
+	public static function nextRefresh(
+		DateTimeImmutable $validFor,
+		string $refresh,
+		DateTimeZone $timeZone,
+	): string
+	{
+		if (self::isLate($validFor, new DateTimeImmutable($refresh, $timeZone), self::now($timeZone))) {
+			return 'now';
+		}
+
+		return $refresh;
+	}
+
+	/**
 	 * The rates for today should have been published, but they were not. A holiday looks the same.
 	 */
 	public static function isLate(
