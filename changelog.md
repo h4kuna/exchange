@@ -1,5 +1,23 @@
 # Changelog
 
+## v8.0
+
+`ExchangeFactory`, `Exchange`, `CacheEntity` and the constructors of the drivers are used the same way as in v7.1, the stored cache stays valid.
+
+- `Driver\Cnb\Day` downloads rates from the [JSON API of CNB](https://api.cnb.cz/cnbapi/swagger-ui.html) instead of the txt file
+- add [ApiClient](./src/ApiClient.php) with endpoints `cnb()`, `ecb()` and `rb()`, they return typed responses
+- **BC break:** `Driver\Source` has only `getTimeZone()` and `download(ApiClient $apiClient, ?DateTimeInterface $date): SourceData`, methods `makeUrl()`, `createSourceData()` and `createProperty()` were removed
+- **BC break:** `Download\SourceData` is readonly and its `$properties` is a list of `CurrencyInterface`
+- **BC break:** `Download\SourceDownload` accepts `ApiClient` instead of the HTTP client and the request factory
+- **BC break:** static `$url` moved from the drivers to `CnbEndpoint`, `EcbEndpoint` and `RBEndpoint`
+- **BC break:** `XmlResponseFailedException` was replaced by `ServerResponseException`, it is thrown for every failure of the service
+- **BC break:** `Utils::stroke2point()` and `Utils::createSimpleXMLElement()` were removed, `Utils::createFromFormat()` throws `ServerResponseException`
+- the last stored rates are used also when the service responds with an error status, broken content or without rates
+- `RatingListCache::build()` downloads the rates again when they are missing in the cache, instead of the exception `Cache is broken.`
+- `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory
+- the built-in Guzzle client has a timeout of 15 seconds, 5 seconds for the connection
+- header `X-Powered-By` is really sent
+
 ## v7.1
 - `Exchange::modify()` was removed, replace by ExchangeFactory
 - `Exchange::transfer()` was removed, use change($amount, $from, $to) and getTo($to) of getFrom($from)

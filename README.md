@@ -94,6 +94,35 @@ echo $exchangePast->change(100) . PHP_EOL;
 
 The second argument of `CacheEntity` is the driver, e.g. `new CacheEntity(null, new \h4kuna\Exchange\Driver\Ecb\Day)` for the current ECB rates.
 
+The driver of CNB uses the [JSON API](https://api.cnb.cz/cnbapi/swagger-ui.html). If the bank has no rates for the requested date, [ServerResponseException](src/Exceptions/ServerResponseException.php) is thrown.
+
+### Own driver
+
+Implement [Source](src/Driver/Source.php) and pass it to `CacheEntity`. The method `download()` returns `SourceData` with a list of currencies. If the source is not one of the banks in `ApiClient`, pass your own HTTP client to the constructor of the driver. Throw an exception implementing `Psr\Http\Client\ClientExceptionInterface` when the download fails, the last stored rates are used then.
+
+### Use endpoints directly
+
+[ApiClient](src/ApiClient.php) returns typed responses of the banks, without cache.
+
+```php
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
+use h4kuna\Exchange\ApiClient;
+use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
+use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
+
+$apiClient = new ApiClient(new Client(), new HttpFactory(), new JsonHydrator(), new XmlHydrator());
+
+$response = $apiClient->cnb()->daily(new DateTime('2026-12-23'));
+echo $response->validFor . PHP_EOL; // 2026-12-23
+foreach ($response->rates as $rate) {
+	echo "$rate->amount $rate->currencyCode = $rate->rate CZK" . PHP_EOL;
+}
+
+$apiClient->ecb()->daily();
+$apiClient->rb()->rates(null); // null is for the current rates
+```
+
 ### Array access and iteration
 
 ```php
