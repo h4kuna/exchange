@@ -2,29 +2,56 @@
 
 ## v8.0
 
-`ExchangeFactory`, `Exchange`, `CacheEntity` and the constructors of the drivers are used the same way as in v7.1, the rates are downloaded again after the upgrade.
+CNB rates are downloaded from its [JSON API](https://api.cnb.cz/cnbapi/swagger-ui.html) instead of the txt file and the library has a new internal structure: [ApiClient](./src/ApiClient.php) with one endpoint for each bank.
 
-- `Driver\Cnb\Day` downloads rates from the [JSON API of CNB](https://api.cnb.cz/cnbapi/swagger-ui.html) instead of the txt file
-- add [ApiClient](./src/ApiClient.php) with endpoints `cnb()`, `ecb()` and `rb()`, they return typed responses
-- **BC break:** `Driver\Source` has only `getTimeZone()` and `download(ApiClient $apiClient, ?DateTimeInterface $date): SourceData`, methods `makeUrl()`, `createSourceData()` and `createProperty()` were removed
-- **BC break:** `Download\SourceData` is readonly and its `$properties` is a list of `CurrencyInterface`
-- **BC break:** `Download\SourceDownload` accepts only `ApiClient`, allowed currencies are the third argument of `RatingListCache`
-- **BC break:** static `$url` moved from the drivers to `CnbEndpoint`, `EcbEndpoint` and `RBEndpoint`
-- **BC break:** `XmlResponseFailedException` was replaced by `ServerResponseException`, it is thrown for every failure of the service
-- **BC break:** `Utils::stroke2point()` and `Utils::createSimpleXMLElement()` were removed, `Utils::createFromFormat()` throws `ServerResponseException`
-- **BC break:** `Exchange::isValid()` and `RatingList::isValid()` return `true` until the rates expire, the result was inverted
-- **BC break:** `Exchange::change()`, `getFrom()` and `getTo()` throw `UnknownCurrencyException` for an unknown currency instead of `TypeError`, lower case codes are accepted
-- the requested date is converted to the time zone of the source also for the cache key, rates of another day could be returned
-- all currencies are stored in the cache and filtered after loading, more factories with different `allowedCurrencies` may share it
-- `Driver\Cnb\Day` returns old rates and tries to download new ones every 30 minutes when CNB publishes them late, old rates were cached until the next day
-- the last stored rates are used also when the service responds with an error status, broken content or without rates
-- `RatingListCache::build()` downloads the rates again when they are missing in the cache, instead of the exception `Cache is broken.`
-- `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory
-- `h4kuna/critical-cache` 2 is supported
-- `nette/caching` older than 3.3.1 and `malkusch/lock` older than 3.0 can not be installed, the default cache does not work with them
-- Guzzle 8 and `guzzlehttp/psr7` 3 are supported
-- the built-in Guzzle client has a timeout of 15 seconds, 5 seconds for the connection
+### Does it affect me?
+
+**Do you use only `ExchangeFactory`, `Exchange`, `CacheEntity` and the built-in drivers?** They are created and called the same way as in v7.1. Check only [`isValid()` and unknown currencies](#behaviour-changes).
+
+**Do you have your own driver, or do you create `SourceDownload` or `RatingListCache` yourself?** Continue with [API changes](#api-changes).
+
+The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, the cache of v7.1 is not used.
+
+### Behaviour changes
+
+- **BC break:** `Exchange::isValid()` and `RatingList::isValid()` return `true` until the rates expire. The result was inverted, remove the negation if you have worked around it.
+- **BC break:** `Exchange::change()`, `getFrom()` and `getTo()` throw `UnknownCurrencyException` for an unknown currency instead of `TypeError`. Lower case codes are accepted.
+- **BC break:** every failure of the bank throws `ServerResponseException`, it replaces `XmlResponseFailedException` and in the drivers also `InvalidStateException` for an unexpected format. It implements `Psr\Http\Client\ClientExceptionInterface`.
+- The built-in Guzzle client has a timeout: 5 seconds for the connection and 15 seconds for the whole request. Your own client keeps its settings.
+- `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory.
+
+### API changes
+
+| v7.1 | v8.0 |
+|---|---|
+| `Source::makeUrl()`, `createSourceData()`, `createProperty()` | `Source::download(ApiClient $apiClient, ?DateTimeInterface $date): SourceData` |
+| `new SourceDownload($client, $requestFactory, $allowedCurrencies)` | `new SourceDownload($apiClient)` |
+| `new RatingListCache($cache, $sourceDownload)` | `new RatingListCache($cache, $sourceDownload, $allowedCurrencies)` |
+| `SourceData::$properties` is `iterable` | list of `CurrencyInterface`, the class is readonly |
+| static `$url` of the drivers | static `$url` of `CnbEndpoint`, `EcbEndpoint` and `RBEndpoint` |
+| `XmlResponseFailedException` | `ServerResponseException` |
+| `Utils::stroke2point()`, `Utils::createSimpleXMLElement()` | removed |
+
+An example of a driver is in the [readme](./README.md#own-driver).
+
+### New
+
+- [ApiClient](./src/ApiClient.php) with endpoints `cnb()`, `ecb()` and `rb()` returns typed responses, it can be used without `Exchange`
+- `h4kuna/critical-cache` 2, Guzzle 8 and `guzzlehttp/psr7` 3 are supported
+
+### Fixed
+
+- the last stored rates are used also when the bank responds with an error status, broken content or without rates
+- when CNB publishes the rates late, the old ones are returned and new ones are tried every 30 minutes, not the next day
+- more factories with different `allowedCurrencies` may share one cache, they overwrote the rates of each other
+- the requested date is converted to the time zone of the bank also for the cache key, rates of another day could be returned
+- rates missing in the cache are downloaded again instead of the exception `Cache is broken.`
 - header `X-Powered-By` is really sent
+
+### Dependencies
+
+- `nette/utils` 3.2.11+ or 4.0.12+ is required
+- `nette/caching` older than 3.3.1 and `malkusch/lock` older than 3.0 can not be installed, the default cache does not work with them
 
 ## v7.1
 - `Exchange::modify()` was removed, replace by ExchangeFactory
