@@ -13,7 +13,7 @@
   ],
   "require": {
     "php": ">=8.2",
-    "h4kuna/critical-cache": "^v1.0.4",
+    "h4kuna/critical-cache": "^1.0.4 || ^2.0",
     "nette/utils": "^3.2.11 || ^4.0.12",
     "psr/http-client": "^1.0",
     "psr/http-factory": "^1.0",
@@ -25,7 +25,7 @@
     "h4kuna/dir": "^0.1.2",
     "malkusch/lock": "^3.0",
     "mockery/mockery": "^1.6",
-    "nette/caching": "^3.2",
+    "nette/caching": "^3.3.1 || ^4.0",
     "nette/tester": "^2.5",
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-deprecation-rules": "^2.0",
@@ -45,7 +45,7 @@
     "guzzlehttp/psr7": "Minimum ^2.4 for guzzle.",
     "h4kuna/dir": "If you want to use build-in factory.",
     "malkusch/lock": "As default lock system.",
-    "nette/caching": "If you have not own PSR-6 implementation."
+    "nette/caching": "Minimum ^3.3.1, if you have not own PSR-16 implementation."
   },
   "autoload-dev": {
     "psr-4": {
