@@ -2,6 +2,7 @@
 .gitignore export-ignore
 .github export-ignore
 changelog.md export-ignore
+docs export-ignore
 phpstan.neon export-ignore
 phpstan-baseline.neon export-ignore
 tests export-ignore
