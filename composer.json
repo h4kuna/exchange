@@ -30,7 +30,7 @@
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-deprecation-rules": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
-    "shipmonk/coding-standard": "^0.2",
+    "shipmonk/coding-standard": "^0.3",
     "strictphp/http-clients": "^1.0.1",
     "tracy/tracy": "^2.10"
   },
