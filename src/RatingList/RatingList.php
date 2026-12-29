@@ -92,7 +92,11 @@ final class RatingList implements RatingListInterface
 
 	public function isValid(): bool
 	{
-		return $this->expire === null || $this->expire <= new DateTime();
+		if ($this->expire === null) {
+			return true;
+		}
+
+		return $this->expire > new DateTime();
 	}
 
 }

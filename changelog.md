@@ -12,6 +12,7 @@
 - **BC break:** static `$url` moved from the drivers to `CnbEndpoint`, `EcbEndpoint` and `RBEndpoint`
 - **BC break:** `XmlResponseFailedException` was replaced by `ServerResponseException`, it is thrown for every failure of the service
 - **BC break:** `Utils::stroke2point()` and `Utils::createSimpleXMLElement()` were removed, `Utils::createFromFormat()` throws `ServerResponseException`
+- **BC break:** `Exchange::isValid()` and `RatingList::isValid()` return `true` until the rates expire, the result was inverted
 - the last stored rates are used also when the service responds with an error status, broken content or without rates
 - `RatingListCache::build()` downloads the rates again when they are missing in the cache, instead of the exception `Cache is broken.`
 - `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory
