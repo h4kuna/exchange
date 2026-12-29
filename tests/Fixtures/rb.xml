@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<CurrencyList>
+	<exchangeRateList>
+		<effectiveDateFrom>2026-12-23T15:17:00.000+01:00</effectiveDateFrom>
+		<ordinalNumber>2</ordinalNumber>
+		<exchangeRates>
+			<exchangeRate>
+				<countryFlagPath/>
+				<currencyFrom>EUR</currencyFrom>
+				<exchangeRateBuy>23.5</exchangeRateBuy>
+				<exchangeRateCenter>24.5</exchangeRateCenter>
+				<exchangeRateSell>25.5</exchangeRateSell>
+				<unitsFrom>1</unitsFrom>
+			</exchangeRate>
+			<exchangeRate>
+				<currencyFrom>JPY</currencyFrom>
+				<exchangeRateBuy/>
+				<exchangeRateCenter>14.1</exchangeRateCenter>
+				<exchangeRateSell>14.6</exchangeRateSell>
+				<unitsFrom>100</unitsFrom>
+			</exchangeRate>
+		</exchangeRates>
+	</exchangeRateList>
+	<exchangeRateList>
+		<effectiveDateFrom>2026-12-23T00:00:00.000+01:00</effectiveDateFrom>
+		<ordinalNumber>1</ordinalNumber>
+		<exchangeRates>
+			<exchangeRate>
+				<currencyFrom>EUR</currencyFrom>
+				<exchangeRateBuy>1</exchangeRateBuy>
+				<exchangeRateCenter>1</exchangeRateCenter>
+				<exchangeRateSell>1</exchangeRateSell>
+				<unitsFrom>1</unitsFrom>
+			</exchangeRate>
+			<exchangeRate>
+				<currencyFrom>JPY</currencyFrom>
+				<exchangeRateBuy>1</exchangeRateBuy>
+				<exchangeRateCenter>1</exchangeRateCenter>
+				<exchangeRateSell>1</exchangeRateSell>
+				<unitsFrom>100</unitsFrom>
+			</exchangeRate>
+		</exchangeRates>
+	</exchangeRateList>
+</CurrencyList>
