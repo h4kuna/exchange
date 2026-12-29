@@ -176,6 +176,45 @@ final class RatingListCacheTest extends TestCase
 		FileSystem::delete($tempDir->getDir());
 	}
 
+	/**
+	 * @return array<array{?string}>
+	 */
+	protected function provideLostRatesAreDownloadedAgain(): array
+	{
+		return [
+			[null], // e.g. evicted from the cache
+			['foo'], // e.g. incompatible after an upgrade
+		];
+	}
+
+	/**
+	 * @dataProvider provideLostRatesAreDownloadedAgain
+	 */
+	public function testLostRatesAreDownloadedAgain(?string $stored): void
+	{
+		$client = new MockClient([
+			ApiClientFactory::response('cnb.json'),
+			ApiClientFactory::response('cnb.json'),
+		]);
+		$tempDir = new TempDir(TEMP_DIR . '/' . uniqid('exchange', true));
+		$cache = (new CacheLockingFactory($tempDir))->create();
+		$ratingListCache = new RatingListCache($cache, new SourceDownload(ApiClientFactory::create($client)));
+		$cacheEntity = new CacheEntity(new DateTimeImmutable('2022-12-21'));
+
+		$ratingListCache->build($cacheEntity);
+		if ($stored === null) {
+			$cache->delete($cacheEntity->cacheKeyAll);
+		} else {
+			$cache->set($cacheEntity->cacheKeyAll, $stored);
+		}
+
+		Assert::same(24.215, $ratingListCache->build($cacheEntity)->get('EUR')->getRate());
+		// the third call is from the cache, the queue of responses is empty
+		Assert::same(24.215, $ratingListCache->build($cacheEntity)->get('EUR')->getRate());
+
+		FileSystem::delete($tempDir->getDir());
+	}
+
 	private static function createSourceDownload(): MockInterface&SourceDownloadInterface
 	{
 		/** @var MockInterface&SourceDownloadInterface $source */

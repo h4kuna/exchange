@@ -31,6 +31,22 @@ final class RatingListCache
 	 */
 	public function build(CacheEntity $cacheEntity): RatingListInterface
 	{
+		$ratingList = $this->load($cacheEntity);
+		if ($ratingList !== null) {
+			return $ratingList;
+		}
+
+		// the rates were lost, but their expiration is still stored
+		$this->cache->delete($cacheEntity->cacheKeyTtl);
+
+		return $this->load($cacheEntity) ?? throw new InvalidStateException('Cache is broken.');
+	}
+
+	/**
+	 * @throws ClientExceptionInterface
+	 */
+	private function load(CacheEntity $cacheEntity): ?RatingListInterface
+	{
 		$ratingList = null;
 
 		$this->cache->load($cacheEntity->cacheKeyTtl, function (
@@ -46,15 +62,12 @@ final class RatingListCache
 			return self::toDate($ratingList);
 		});
 
-		if ($ratingList === null) {
-			$ratingList = $this->cache->get($cacheEntity->cacheKeyAll);
-
-			if (($ratingList instanceof RatingListInterface) === false) {
-				throw new InvalidStateException('Cache is broken.');
-			}
+		$ratingList ??= $this->cache->get($cacheEntity->cacheKeyAll);
+		if ($ratingList instanceof RatingListInterface) {
+			return $ratingList;
 		}
 
-		return $ratingList;
+		return null;
 	}
 
 	/**
