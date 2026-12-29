@@ -189,31 +189,9 @@ If CNB or ECB has not published new rates after the refresh time on a working da
 
 Rebuild the cache by cron, then no request on the server has to wait for the download. Run it within the last 29 minutes before the cache expires, for `Cnb\Day` every day at 14:32.
 
-Create `RatingListCache` yourself and share it with `ExchangeFactory`:
-
 ```php
-use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\HttpFactory;
-use h4kuna\CriticalCache\PSR16\Locking\CacheLockingFactory;
-use h4kuna\Exchange\ApiClient;
-use h4kuna\Exchange\Download\SourceDownload;
-use h4kuna\Exchange\Driver\Cnb\Day;
-use h4kuna\Exchange\ExchangeFactory;
-use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
-use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
-use h4kuna\Exchange\RatingList\CacheEntity;
-use h4kuna\Exchange\RatingList\RatingListCache;
-use h4kuna\Exchange\Utils;
-
-$apiClient = new ApiClient(new Client(['timeout' => 15]), new HttpFactory(), new JsonHydrator(), new XmlHydrator());
-$ratingListCache = new RatingListCache(
-	(new CacheLockingFactory(__DIR__ . '/temp'))->create(),
-	new SourceDownload($apiClient),
-	Utils::transformCurrencies(['CZK', 'EUR', 'USD']), // the argument allowedCurrencies of ExchangeFactory is not used here
-);
-
-$exchangeFactory = new ExchangeFactory(ratingListCache: $ratingListCache);
-
-// in the cron
-$ratingListCache->rebuild(new CacheEntity(null, new Day()));
+/** @var \h4kuna\Exchange\ExchangeFactory $exchangeFactory with the same arguments as in the application */
+$exchangeFactory->rebuild();
 ```
+
+Pass `CacheEntity` for another driver, e.g. `$exchangeFactory->rebuild(new CacheEntity(null, new \h4kuna\Exchange\Driver\Ecb\Day))` at 16:02.

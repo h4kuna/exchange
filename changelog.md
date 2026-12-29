@@ -40,6 +40,7 @@ An example of a driver is in the [readme](./README.md#own-driver).
 ### New
 
 - [ApiClient](./src/ApiClient.php) with endpoints `cnb()`, `ecb()` and `rb()` returns typed responses, it can be used without `Exchange`
+- `ExchangeFactory::rebuild()` downloads new rates to the cache, use it in cron
 - `h4kuna/critical-cache` 2, Guzzle 8 and `guzzlehttp/psr7` 3 are supported
 
 ### Fixed

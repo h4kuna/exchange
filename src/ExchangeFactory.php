@@ -13,6 +13,7 @@ use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 use h4kuna\Exchange\RatingList\CacheEntity;
 use h4kuna\Exchange\RatingList\RatingListCache;
+use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 
@@ -85,6 +86,18 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 			$this->ratingListCache->build($cacheEntity ?? $this->cacheEntity),
 			$to ?? $this->to,
 		);
+	}
+
+	/**
+	 * Downloads new rates to the cache, use it in cron.
+	 *
+	 * @return bool true if the rates are for another day than the stored ones
+	 *
+	 * @throws ClientExceptionInterface
+	 */
+	public function rebuild(?CacheEntity $cacheEntity = null): bool
+	{
+		return $this->ratingListCache->rebuild($cacheEntity ?? $this->cacheEntity);
 	}
 
 	private static function createCacheFactory(string|Dir $tempDir): CacheLockingFactoryInterface
