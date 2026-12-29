@@ -20,7 +20,8 @@
 - the last stored rates are used also when the service responds with an error status, broken content or without rates
 - `RatingListCache::build()` downloads the rates again when they are missing in the cache, instead of the exception `Cache is broken.`
 - `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory
-- `h4kuna/critical-cache` 2 is supported, its default cache needs `nette/caching` 3.3.1 or newer
+- `h4kuna/critical-cache` 2 is supported
+- `nette/caching` older than 3.3.1 and `malkusch/lock` older than 3.0 can not be installed, the default cache does not work with them
 - Guzzle 8 and `guzzlehttp/psr7` 3 are supported
 - the built-in Guzzle client has a timeout of 15 seconds, 5 seconds for the connection
 - header `X-Powered-By` is really sent
