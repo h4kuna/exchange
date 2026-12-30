@@ -140,7 +140,7 @@ $exchange = $exchangeFactory->create('EUR', 'CZK', new CacheEntity(null, new MyD
 ```php
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
-use H4kuna\CnbApi\Enum\Language;
+use h4kuna\CnbApi\Enum\Language;
 use h4kuna\Exchange\ApiClient;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 

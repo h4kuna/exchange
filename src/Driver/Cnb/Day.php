@@ -4,8 +4,8 @@ namespace h4kuna\Exchange\Driver\Cnb;
 
 use DateTimeInterface;
 use DateTimeZone;
-use H4kuna\CnbApi\Enum\Language;
-use H4kuna\CnbApi\Exceptions\ServerResponseException as CnbServerResponseException;
+use h4kuna\CnbApi\Enum\Language;
+use h4kuna\CnbApi\Exceptions\ServerResponseException as CnbServerResponseException;
 use h4kuna\Exchange\ApiClient;
 use h4kuna\Exchange\Download\SourceData;
 use h4kuna\Exchange\Driver\Source;

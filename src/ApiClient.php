@@ -2,7 +2,7 @@
 
 namespace h4kuna\Exchange;
 
-use H4kuna\CnbApi\ApiClient as CnbApiClient;
+use h4kuna\CnbApi\ApiClient as CnbApiClient;
 use h4kuna\Exchange\Api\Ecb\EcbEndpoint;
 use h4kuna\Exchange\Api\RB\RBEndpoint;
 use h4kuna\Exchange\Http\Hydrator\Hydrator;
