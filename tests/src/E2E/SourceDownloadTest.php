@@ -20,7 +20,6 @@ use h4kuna\Exchange\Driver\RB\DayBuy;
 use h4kuna\Exchange\Driver\RB\DayCenter;
 use h4kuna\Exchange\Driver\RB\DaySell;
 use h4kuna\Exchange\Exceptions\InvalidStateException;
-use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 use h4kuna\Exchange\RatingList\RatingListInterface;
 use h4kuna\Exchange\Utils;
@@ -224,7 +223,7 @@ final class SourceDownloadTest extends TestCase
 
 	private static function createSourceDownload(): SourceDownload
 	{
-		return new SourceDownload(new ApiClient(new Client(), new HttpFactory(), new JsonHydrator(), new XmlHydrator()));
+		return new SourceDownload(new ApiClient(new Client(), new HttpFactory(), new XmlHydrator()));
 	}
 
 }

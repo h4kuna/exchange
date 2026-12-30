@@ -29,7 +29,7 @@ The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, 
 | `new SourceDownload($client, $requestFactory, $allowedCurrencies)` | `new SourceDownload($apiClient)` |
 | `new RatingListCache($cache, $sourceDownload)` | `new RatingListCache($cache, $sourceDownload, $allowedCurrencies)` |
 | `SourceData::$properties` is `iterable` | list of `CurrencyInterface`, the class is readonly |
-| static `$url` of the drivers | static `$url` of `CnbEndpoint`, `EcbEndpoint` and `RBEndpoint` |
+| static `$url` of the drivers | static `$url` of `EcbEndpoint` and `RBEndpoint`, the URL of CNB can not be changed |
 | `XmlResponseFailedException` | `ServerResponseException` |
 | `Property::$rate`, `Property::$code` | `Property::getRate()`, `Property::getCode()` |
 | other public properties of `Property`, `Exchange::$ratingList` and `CacheEntity` | readonly |
@@ -39,7 +39,7 @@ An example of a driver is in the [readme](./README.md#own-driver).
 
 ### New
 
-- [ApiClient](./src/ApiClient.php) with endpoints `cnb()`, `ecb()` and `rb()` returns typed responses, it can be used without `Exchange`
+- [ApiClient](./src/ApiClient.php) with endpoints `cnb()`, `ecb()` and `rb()` returns typed responses, it can be used without `Exchange`, `cnb()` offers the whole API of CNB
 - `ExchangeFactory::rebuild()` downloads new rates to the cache, use it in cron
 - `h4kuna/critical-cache` 2, Guzzle 8 and `guzzlehttp/psr7` 3 are supported
 
@@ -55,6 +55,7 @@ An example of a driver is in the [readme](./README.md#own-driver).
 
 ### Dependencies
 
+- [h4kuna/cnb-api](https://github.com/h4kuna/cnb-api) downloads the rates of CNB
 - `nette/utils` 3.2.11+ or 4.0.12+ is required
 - `nette/caching` older than 3.3.1 and `malkusch/lock` older than 3.0 can not be installed, the default cache does not work with them
 

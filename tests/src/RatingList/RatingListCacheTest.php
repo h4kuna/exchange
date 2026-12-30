@@ -194,7 +194,7 @@ final class RatingListCacheTest extends TestCase
 		$rates = static fn (string $validFor, int $rate): Response => new Response(
 			200,
 			[],
-			"{\"rates\":[{\"validFor\":\"$validFor\",\"amount\":1,\"currencyCode\":\"EUR\",\"rate\":$rate}]}",
+			"{\"rates\":[{\"validFor\":\"$validFor\",\"order\":1,\"country\":\"EMU\",\"currency\":\"euro\",\"amount\":1,\"currencyCode\":\"EUR\",\"rate\":$rate}]}",
 		);
 		$today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Prague')))->format('Y-m-d');
 		$client = new MockClient([

@@ -4,6 +4,8 @@ namespace h4kuna\Exchange\Driver\Cnb;
 
 use DateTimeInterface;
 use DateTimeZone;
+use H4kuna\CnbApi\Enum\Language;
+use H4kuna\CnbApi\Exceptions\ServerResponseException as CnbServerResponseException;
 use h4kuna\Exchange\ApiClient;
 use h4kuna\Exchange\Download\SourceData;
 use h4kuna\Exchange\Driver\Source;
@@ -37,15 +39,23 @@ class Day implements Source
 		?DateTimeInterface $date,
 	): SourceData
 	{
-		$response = $apiClient->cnb()->daily($date);
+		try {
+			$rates = $apiClient->cnb()->exRates()->daily($date, Language::Czech);
+		} catch (CnbServerResponseException $e) {
+			throw ServerResponseException::fromException($e);
+		}
+
+		if ($rates === []) { // a date without rates is not an error of the API
+			throw ServerResponseException::forMissingRates();
+		}
 
 		// CZK is not in the response
 		$properties = [new Property(1, 1.0, 'CZK', 'Česká Republika', 'koruna')];
-		foreach ($response->rates as $rate) {
+		foreach ($rates as $rate) {
 			$properties[] = new Property($rate->amount, $rate->rate, $rate->currencyCode, $rate->country, $rate->currency);
 		}
 
-		$validFor = Utils::createFromFormat('!Y-m-d', $response->validFor, $this->timeZone);
+		$validFor = Utils::createFromFormat('!Y-m-d', $rates[0]->validFor, $this->timeZone);
 
 		return new SourceData($validFor, Utils::nextRefresh($validFor, $this->refresh, $this->timeZone), $properties);
 	}

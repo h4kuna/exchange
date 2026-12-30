@@ -52,7 +52,7 @@ final class ExchangeFactoryTest extends TestCase
 		int $rate,
 	): Response
 	{
-		return new Response(200, [], "{\"rates\":[{\"validFor\":\"$validFor\",\"amount\":1,\"currencyCode\":\"EUR\",\"rate\":$rate}]}");
+		return new Response(200, [], "{\"rates\":[{\"validFor\":\"$validFor\",\"order\":1,\"country\":\"EMU\",\"currency\":\"euro\",\"amount\":1,\"currencyCode\":\"EUR\",\"rate\":$rate}]}");
 	}
 
 }

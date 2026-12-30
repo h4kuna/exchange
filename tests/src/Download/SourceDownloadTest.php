@@ -19,8 +19,10 @@ use h4kuna\Exchange\Driver\RB\DayCenter;
 use h4kuna\Exchange\Driver\RB\DaySell;
 use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\Exceptions\InvalidStateException;
+use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Fixtures\ApiClientFactory;
 use h4kuna\Exchange\RatingList\RatingListInterface;
+use Psr\Http\Message\RequestInterface;
 use StrictPhp\HttpClients\Clients\Mock\MockClient;
 use Tester\Assert;
 use Tester\Environment;
@@ -51,6 +53,44 @@ final class SourceDownloadTest extends TestCase
 
 		$expire = new DateTimeImmutable('tomorrow 15:00', new DateTimeZone('Europe/Prague'));
 		Assert::same($expire->getTimestamp(), $ratingList->getExpire()?->getTimestamp());
+	}
+
+	public function testCnbRequest(): void
+	{
+		$client = new MockClient(static function (RequestInterface $request): Response {
+			Assert::same('https://api.cnb.cz/cnbapi/exrates/daily?date=2022-12-21&lang=CZ', (string) $request->getUri());
+
+			return ApiClientFactory::response('cnb.json');
+		});
+
+		(new SourceDownload(ApiClientFactory::create($client)))->execute(new CnbDay(), new DateTimeImmutable('2022-12-21'));
+	}
+
+	/**
+	 * @return array<array{int, string, string, int}>
+	 */
+	protected function provideCnbError(): array
+	{
+		return [
+			[400, '{"description":"Field: date","errorCode":"VALIDATION_ERROR"}', 'VALIDATION_ERROR: Field: date', 400],
+			[503, '<html>', 'The service responded with HTTP status 503.', 503],
+			[200, '{"rates":[]}', 'The response does not contain any exchange rates.', 0],
+		];
+	}
+
+	/**
+	 * @dataProvider provideCnbError
+	 */
+	public function testCnbError(
+		int $statusCode,
+		string $body,
+		string $message,
+		int $code,
+	): void
+	{
+		$sourceDownload = new SourceDownload(ApiClientFactory::create(new MockClient(new Response($statusCode, [], $body))));
+
+		Assert::exception(static fn () => $sourceDownload->execute(new CnbDay(), null), ServerResponseException::class, $message, $code);
 	}
 
 	/**
@@ -149,7 +189,7 @@ final class SourceDownloadTest extends TestCase
 	{
 		$client = new MockClient([
 			ApiClientFactory::response('cnb.json'),
-			new Response(200, [], '{"rates":[{"validFor":"2022-12-22","amount":1,"currencyCode":"EUR","rate":25}]}'),
+			new Response(200, [], '{"rates":[{"validFor":"2022-12-22","order":247,"country":"EMU","currency":"euro","amount":1,"currencyCode":"EUR","rate":25}]}'),
 		]);
 		$sourceDownload = new SourceDownload(ApiClientFactory::create($client));
 

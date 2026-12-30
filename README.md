@@ -135,21 +135,19 @@ $exchange = $exchangeFactory->create('EUR', 'CZK', new CacheEntity(null, new MyD
 
 ### Use endpoints directly
 
-[ApiClient](src/ApiClient.php) returns typed responses of the banks, without cache.
+[ApiClient](src/ApiClient.php) returns typed responses of the banks, without cache. The method `cnb()` returns the client of [h4kuna/cnb-api](https://github.com/h4kuna/cnb-api), which offers also PRIBOR, averages of rates and other data.
 
 ```php
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
+use H4kuna\CnbApi\Enum\Language;
 use h4kuna\Exchange\ApiClient;
-use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 
-$apiClient = new ApiClient(new Client(), new HttpFactory(), new JsonHydrator(), new XmlHydrator());
+$apiClient = new ApiClient(new Client(), new HttpFactory(), new XmlHydrator());
 
-$response = $apiClient->cnb()->daily(new DateTime('2026-12-23'));
-echo $response->validFor . PHP_EOL; // 2026-12-23
-foreach ($response->rates as $rate) {
-	echo "$rate->amount $rate->currencyCode = $rate->rate CZK" . PHP_EOL;
+foreach ($apiClient->cnb()->exRates()->daily(new DateTime('2026-12-23'), Language::Czech) as $rate) {
+	echo "$rate->validFor: $rate->amount $rate->currencyCode = $rate->rate CZK" . PHP_EOL;
 }
 
 $apiClient->ecb()->daily();

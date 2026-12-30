@@ -7,7 +7,6 @@ use h4kuna\Exchange\Http\Hydrator\Hydrator;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
-use Psr\Http\Message\ResponseInterface;
 use function http_build_query;
 
 abstract class HttpApiEndpoint
@@ -15,7 +14,7 @@ abstract class HttpApiEndpoint
 
 	public function __construct(
 		private readonly ClientInterface $httpClient,
-		protected readonly Hydrator $hydrator,
+		private readonly Hydrator $hydrator,
 		private readonly RequestFactoryInterface $requestFactory,
 	)
 	{
@@ -50,15 +49,10 @@ abstract class HttpApiEndpoint
 		}
 
 		if ($response->getStatusCode() !== 200) {
-			throw $this->createError($response);
+			throw ServerResponseException::forStatusCode($response->getStatusCode());
 		}
 
 		return $this->hydrator->hydrate($response, $class);
-	}
-
-	protected function createError(ResponseInterface $response): ServerResponseException
-	{
-		return ServerResponseException::forStatusCode($response->getStatusCode());
 	}
 
 }

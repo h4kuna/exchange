@@ -33,15 +33,6 @@ final class ServerResponseException extends RuntimeException implements ClientEx
 		return new self(sprintf('The service responded with HTTP status %d.', $statusCode), $statusCode, null);
 	}
 
-	public static function forServiceError(
-		string $error,
-		string $description,
-		int $statusCode,
-	): self
-	{
-		return new self("$error: $description", $statusCode, null);
-	}
-
 	public static function forBrokenXml(): self
 	{
 		return new self('The response is not a valid XML.', 0, null);

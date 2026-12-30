@@ -9,7 +9,6 @@ use h4kuna\CriticalCache\PSR16\Locking\CacheLockingFactory;
 use h4kuna\Dir\Dir;
 use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Exceptions\MissingDependencyException;
-use h4kuna\Exchange\Http\Hydrator\JsonHydrator;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 use h4kuna\Exchange\RatingList\CacheEntity;
 use h4kuna\Exchange\RatingList\RatingListCache;
@@ -67,7 +66,6 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 				new ApiClient(
 					$client ?? self::createClient(),
 					$requestFactory ?? self::createRequestFactory(),
-					new JsonHydrator(),
 					new XmlHydrator(),
 				),
 			),
