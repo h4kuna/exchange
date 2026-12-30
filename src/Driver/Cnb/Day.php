@@ -7,6 +7,7 @@ use DateTimeZone;
 use h4kuna\CnbApi\Enum\Language;
 use h4kuna\CnbApi\Exceptions\ServerResponseException as CnbServerResponseException;
 use h4kuna\Exchange\ApiClient;
+use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\Download\SourceData;
 use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
@@ -50,9 +51,9 @@ class Day implements Source
 		}
 
 		// CZK is not in the response
-		$properties = [new Property(1, 1.0, 'CZK', 'Česká Republika', 'koruna')];
+		$properties = [new Property(1, 1.0, 'CZK')];
 		foreach ($rates as $rate) {
-			$properties[] = new Property($rate->amount, $rate->rate, $rate->currencyCode, $rate->country, $rate->currency);
+			$properties[] = new Property($rate->amount, $rate->rate, $rate->currencyCode);
 		}
 
 		$validFor = Utils::createFromFormat('!Y-m-d', $rates[0]->validFor, $this->timeZone);

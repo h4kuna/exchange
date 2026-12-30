@@ -14,7 +14,6 @@ use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\CurrencyInterface;
 use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Driver\Cnb\Day as CnbDay;
-use h4kuna\Exchange\Driver\Cnb\Property as CnbProperty;
 use h4kuna\Exchange\Driver\Ecb\Day as EcbDay;
 use h4kuna\Exchange\Driver\RB\DayBuy;
 use h4kuna\Exchange\Driver\RB\DayCenter;
@@ -134,26 +133,20 @@ final class SourceDownloadTest extends TestCase
 		$rateList = $source->execute(new CnbDay(), $request);
 
 		$properties = [
-			'CZK' => new CnbProperty(
+			'CZK' => new Property(
 				foreign: 1,
 				home: 1.0,
 				code: 'CZK',
-				country: 'Česká Republika',
-				name: 'koruna',
 			),
-			'EUR' => new CnbProperty(
+			'EUR' => new Property(
 				foreign: 1,
 				home: 24.875,
 				code: 'EUR',
-				country: 'EMU',
-				name: 'euro',
 			),
-			'USD' => new CnbProperty(
+			'USD' => new Property(
 				foreign: 1,
 				home: 22.853,
 				code: 'USD',
-				country: 'USA',
-				name: 'dolar',
 			),
 		];
 

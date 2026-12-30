@@ -4,7 +4,7 @@ namespace h4kuna\Exchange\Currency;
 
 use h4kuna\Exchange\CurrencyInterface;
 
-class Property implements CurrencyInterface
+final class Property implements CurrencyInterface
 {
 
 	private readonly float $rate;

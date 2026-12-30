@@ -34,6 +34,8 @@ The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, 
 | static `$url` of the drivers | static `$url` of `EcbEndpoint` and `RBEndpoint`, the URL of CNB can not be changed |
 | `XmlResponseFailedException` | `ServerResponseException` |
 | `Property::$rate`, `Property::$code` | `Property::getRate()`, `Property::getCode()` |
+| `Driver\Cnb\Property` with `$country` and `$name` | `Currency\Property`, the names are in the response of `ApiClient::cnb()` |
+| `Currency\Property` can be extended | final, implement `CurrencyInterface` |
 | other public properties of `Property`, `Exchange::$ratingList` and `CacheEntity` | readonly |
 | `Utils::stroke2point()`, `Utils::createSimpleXMLElement()` | removed |
 

@@ -12,7 +12,6 @@ use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\CurrencyInterface;
 use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Driver\Cnb\Day as CnbDay;
-use h4kuna\Exchange\Driver\Cnb\Property as CnbProperty;
 use h4kuna\Exchange\Driver\Ecb\Day as EcbDay;
 use h4kuna\Exchange\Driver\RB\DayBuy;
 use h4kuna\Exchange\Driver\RB\DayCenter;
@@ -42,11 +41,11 @@ final class SourceDownloadTest extends TestCase
 		$ratingList = self::download('cnb.json', new CnbDay(refresh: 'tomorrow 14:30:00'), null);
 
 		Assert::equal([
-			'CZK' => new CnbProperty(1, 1.0, 'CZK', 'Česká Republika', 'koruna'),
-			'AUD' => new CnbProperty(1, 15.269, 'AUD', 'Austrálie', 'dolar'),
-			'EUR' => new CnbProperty(1, 24.215, 'EUR', 'EMU', 'euro'),
-			'JPY' => new CnbProperty(100, 17.261, 'JPY', 'Japonsko', 'jen'),
-			'USD' => new CnbProperty(1, 22.766, 'USD', 'USA', 'dolar'),
+			'CZK' => new Property(1, 1.0, 'CZK'),
+			'AUD' => new Property(1, 15.269, 'AUD'),
+			'EUR' => new Property(1, 24.215, 'EUR'),
+			'JPY' => new Property(100, 17.261, 'JPY'),
+			'USD' => new Property(1, 22.766, 'USD'),
 		], iterator_to_array($ratingList));
 		Assert::same('2022-12-21T00:00:00+01:00', $ratingList->getDate()->format(DateTimeInterface::RFC3339));
 		Assert::null($ratingList->getRequest());
