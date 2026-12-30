@@ -30,7 +30,9 @@ final class SourceDownload implements SourceDownloadInterface
 
 		$expire = null;
 		if ($date === null) {
-			$expire = new DateTime($sourceData->refresh . sprintf(', +%s seconds', Utils::CacheMinutes), $sourceExchange->getTimeZone());
+			$expire = DateTime::createFromImmutable(
+				Utils::createDateTime($sourceData->refresh . sprintf(', +%s seconds', Utils::CacheMinutes), $sourceExchange->getTimeZone()),
+			);
 		}
 
 		$properties = [];

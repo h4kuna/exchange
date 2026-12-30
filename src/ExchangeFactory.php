@@ -8,7 +8,9 @@ use h4kuna\CriticalCache\PSR16\CacheLockingFactoryInterface;
 use h4kuna\CriticalCache\PSR16\Locking\CacheLockingFactory;
 use h4kuna\Dir\Dir;
 use h4kuna\Exchange\Download\SourceDownload;
+use h4kuna\Exchange\Exceptions\InvalidStateException;
 use h4kuna\Exchange\Exceptions\MissingDependencyException;
+use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 use h4kuna\Exchange\RatingList\CacheEntity;
 use h4kuna\Exchange\RatingList\RatingListCache;
@@ -30,6 +32,8 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 
 	/**
 	 * @param array<string> $allowedCurrencies
+	 *
+	 * @throws MissingDependencyException
 	 */
 	public function __construct(
 		private string $from = 'CZK',
@@ -48,6 +52,8 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 
 	/**
 	 * @param array<string, int> $allowedCurrencies
+	 *
+	 * @throws MissingDependencyException
 	 */
 	private static function createRatingListCache(
 		array $allowedCurrencies,
@@ -73,6 +79,11 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 		);
 	}
 
+	/**
+	 * @throws ClientExceptionInterface no rates are stored yet and the bank does not respond
+	 * @throws InvalidStateException the source does not support history
+	 * @throws UnknownCurrencyException
+	 */
 	public function create(
 		?string $from = null,
 		?string $to = null,
@@ -92,6 +103,7 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	 * @return bool true if the rates are for another day than the stored ones
 	 *
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException the source does not support history
 	 */
 	public function rebuild(?CacheEntity $cacheEntity = null): bool
 	{
@@ -103,6 +115,9 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 		return new CacheLockingFactory($tempDir);
 	}
 
+	/**
+	 * @throws MissingDependencyException
+	 */
 	private static function createClient(): ClientInterface
 	{
 		MissingDependencyException::guzzleClient();
@@ -112,6 +127,9 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 		]);
 	}
 
+	/**
+	 * @throws MissingDependencyException
+	 */
 	private static function createRequestFactory(): RequestFactoryInterface
 	{
 		MissingDependencyException::guzzleFactory();

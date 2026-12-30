@@ -34,6 +34,7 @@ final class RatingListCache
 
 	/**
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
 	 */
 	public function build(CacheEntity $cacheEntity): RatingListInterface
 	{
@@ -63,6 +64,7 @@ final class RatingListCache
 
 	/**
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
 	 */
 	private function load(CacheEntity $cacheEntity): ?RatingListInterface
 	{
@@ -93,6 +95,7 @@ final class RatingListCache
 	 * @return array{RatingListInterface, ?int}
 	 *
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
 	 */
 	private function buildCache(
 		CacheEntity $cacheEntity,
@@ -117,6 +120,7 @@ final class RatingListCache
 
 	/**
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
 	 */
 	public function rebuild(CacheEntity $cacheEntity): bool
 	{

@@ -24,6 +24,8 @@ class Exchange implements IteratorAggregate, ArrayAccess
 
 	/**
 	 * @param RatingListInterface<CurrencyInterface> $ratingList
+	 *
+	 * @throws UnknownCurrencyException
 	 */
 	public function __construct(
 		string|CurrencyInterface $from,

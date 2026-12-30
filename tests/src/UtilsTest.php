@@ -9,6 +9,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Utils;
+use LogicException;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -231,6 +232,18 @@ final class UtilsTest extends TestCase
 			ServerResponseException::class,
 			'Can not create DateTime object from source "21.12.2022" with format "!Y-m-d".',
 		);
+	}
+
+	public function testInvalidTimeZone(): void
+	{
+		Assert::exception(static fn () => Utils::createTimeZone('Foo/Bar'), LogicException::class, 'Invalid time zone "Foo/Bar".');
+	}
+
+	public function testInvalidRefresh(): void
+	{
+		$timeZone = new DateTimeZone('Europe/Prague');
+
+		Assert::exception(static fn () => Utils::nextRefresh(new DateTimeImmutable(), 'foo', $timeZone), LogicException::class, 'Invalid date "foo".');
 	}
 
 }

@@ -7,11 +7,12 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
+use LogicException;
 use Nette\StaticClass;
 use Nette\Utils\DateTime as NetteDateTime;
+use Throwable;
 use function array_flip;
 use function array_map;
-use function is_string;
 use function strtoupper;
 use function time;
 
@@ -27,7 +28,27 @@ final class Utils
 
 	public static function createTimeZone(string|DateTimeZone $timeZone): DateTimeZone
 	{
-		return is_string($timeZone) ? new DateTimeZone($timeZone) : $timeZone;
+		if ($timeZone instanceof DateTimeZone) {
+			return $timeZone;
+		}
+
+		try {
+			return new DateTimeZone($timeZone);
+		} catch (Throwable $e) {
+			throw new LogicException("Invalid time zone \"$timeZone\".", 0, $e);
+		}
+	}
+
+	public static function createDateTime(
+		string $value,
+		DateTimeZone $timeZone,
+	): DateTimeImmutable
+	{
+		try {
+			return new DateTimeImmutable($value, $timeZone);
+		} catch (Throwable $e) {
+			throw new LogicException("Invalid date \"$value\".", 0, $e);
+		}
 	}
 
 	public static function toImmutable(
@@ -65,7 +86,7 @@ final class Utils
 		DateTimeZone $timeZone,
 	): string
 	{
-		if (self::isLate($validFor, new DateTimeImmutable($refresh, $timeZone), self::now($timeZone))) {
+		if (self::isLate($validFor, self::createDateTime($refresh, $timeZone), self::now($timeZone))) {
 			return 'now';
 		}
 
