@@ -10,7 +10,7 @@ CNB rates are downloaded from its [JSON API](https://api.cnb.cz/cnbapi/swagger-u
 
 **Do you have your own driver, do you create `SourceDownload` or `RatingListCache` yourself, or do you use the properties `$rate` and `$code` of a currency?** Continue with [API changes](#api-changes).
 
-The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, the cache of v7.1 is not used.
+The minimum is PHP 8.3, v7.1 works with PHP 8.2. The rates are downloaded again after the upgrade, the cache of v7.1 is not used.
 
 ### Behaviour changes
 

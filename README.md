@@ -18,7 +18,7 @@ The changes between versions, including the upgrade to v8, are in the [changelog
 
 ## Installation via composer
 
-Requires PHP 8.2 or newer.
+Requires PHP 8.3 or newer.
 
 ```sh
 composer require h4kuna/exchange
