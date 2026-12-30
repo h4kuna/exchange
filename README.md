@@ -33,7 +33,7 @@ composer require guzzlehttp/guzzle guzzlehttp/psr7 h4kuna/dir malkusch/lock nett
 - `h4kuna/dir`, `nette/caching` and `malkusch/lock` are used to build the default cache with locking; you can pass your own `RatingListCache` or `CacheLockingFactoryInterface` instead.
 - The extension `ext-simplexml` is needed for the drivers `Ecb` and `RB`.
 
-The cache is PSR-16 based, provided by [h4kuna/critical-cache](//github.com/h4kuna/critical-cache).
+The cache is PSR-16 based, provided by [h4kuna/critical-cache](https://github.com/h4kuna/critical-cache).
 
 ## How to use
 
@@ -182,6 +182,8 @@ $exchangeFactory = new ExchangeFactory(tempDir: __DIR__ . '/temp');
 The cache of current rates expires 30 minutes after the refresh time of the driver, which is the `$refresh` argument of its constructor. For `Cnb\Day` it is `today 14:30:00`, so the cache expires at 15:00, for `Ecb\Day` it is `today 16:00:00`. Historical rates do not expire.
 
 If CNB or ECB has not published new rates after the refresh time on a working day, the old ones are returned and the download is repeated after 30 minutes. A public holiday looks the same, so the download is repeated until midnight.
+
+If the bank does not respond or its response is broken, the last stored rates are used and the download is repeated after 30 minutes. An exception implementing `Psr\Http\Client\ClientExceptionInterface` is thrown only if no rates are stored yet.
 
 ### Rebuild by cron
 

@@ -48,7 +48,7 @@ exchangeExtension:
     driver: h4kuna\Exchange\Driver\Cnb\Day # class implementing h4kuna\Exchange\Driver\Source, default is Cnb\Day
     session: false # also save the selected currency to the session, by default only to the cookie
     vat: 21 # VAT in percent
-    strict: true # enabled by default, download only the defined currencies, e.g. ['CZK', 'EUR', 'USD']
+    strict: true # enabled by default, only the defined currencies are available, e.g. ['CZK', 'EUR', 'USD'], false allows all currencies of the bank
     defaultFormat: [] # format of the currencies without own format, the value is an array like "currencies.czk" above, without the unit
     managerParameter: 'currency' # name of the parameter for the query, cookie and session
     tempDir: %tempDir% # temporary directory for the cache
@@ -79,16 +79,30 @@ If `nette/application` and the `http` and `session` extensions are registered, `
 These services are autowired:
 
 - `h4kuna\Exchange\Exchange` - converts prices
-- `h4kuna\Exchange\RatingList\RatingListCache` - `rebuild()` downloads new rates, use it in cron
+- `h4kuna\Exchange\RatingList\RatingListCache` - `rebuild()` downloads new rates, see [cron](#rebuild-by-cron)
 - `h4kuna\Exchange\ApiClient` - typed responses of the banks
+
+### Rebuild by cron
+
+Pass the same driver as in the configuration, the default one is `Cnb\Day`. When to run it is described in [caching](../../README.md#rebuild-by-cron).
+
+```php
+use h4kuna\Exchange\Driver\Cnb\Day;
+use h4kuna\Exchange\RatingList\CacheEntity;
+use h4kuna\Exchange\RatingList\RatingListCache;
+
+/** @var RatingListCache $ratingListCache from the DI container */
+$ratingListCache->rebuild(new CacheEntity(null, new Day()));
+```
 
 ## Upgrade from h4kuna/exchange-nette
 
 1. Replace the package:
    ```sh
    composer remove h4kuna/exchange-nette
-   composer require h4kuna/exchange:^8.0 h4kuna/number-format h4kuna/dir
+   composer require h4kuna/exchange:^8.0 h4kuna/number-format h4kuna/dir nette/di
    ```
+   The old package also required `latte/latte` and `nette/http`, add them if your project does not have them in its `composer.json`.
 2. Change the namespaces:
 
    | h4kuna/exchange-nette | h4kuna/exchange v8 |
