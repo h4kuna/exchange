@@ -16,7 +16,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 			'eur', // lower case will be changed to upper case
 		],
 		cacheEntity: new CacheEntity(date: null, source: new Day),
-		tempDir: new h4kuna\Dir\Dir(__DIR__ . '/../tests/temp/examples'),
+		tempDir: new h4kuna\Dir\Dir(__DIR__ . '/../var/temp/examples'),
 	);
 
 	$exchange = $exchangeFactory->create();
