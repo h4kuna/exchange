@@ -4,9 +4,12 @@ namespace h4kuna\Exchange;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
+use h4kuna\CriticalCache\Exceptions\MissingDependencyException as CacheMissingDependencyException;
 use h4kuna\CriticalCache\PSR16\CacheLockingFactoryInterface;
 use h4kuna\CriticalCache\PSR16\Locking\CacheLockingFactory;
 use h4kuna\Dir\Dir;
+use h4kuna\Dir\Exceptions\IOException;
 use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Exceptions\InvalidStateException;
 use h4kuna\Exchange\Exceptions\MissingDependencyException;
@@ -40,6 +43,9 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	/**
 	 * @param array<string> $allowedCurrencies
 	 *
+	 * @throws CacheMissingDependencyException
+	 * @throws IOException
+	 * @throws LockFailedException
 	 * @throws MissingDependencyException
 	 */
 	public function __construct(
@@ -60,6 +66,9 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	/**
 	 * @param array<string, int> $allowedCurrencies
 	 *
+	 * @throws CacheMissingDependencyException
+	 * @throws IOException
+	 * @throws LockFailedException
 	 * @throws MissingDependencyException
 	 */
 	private static function createRatingListCache(
@@ -89,6 +98,7 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	/**
 	 * @throws ClientExceptionInterface no rates are stored yet and the bank does not respond
 	 * @throws InvalidStateException the source does not support history
+	 * @throws LockFailedException the storage of locks does not work
 	 * @throws UnknownCurrencyException
 	 */
 	#[Override]
@@ -112,12 +122,18 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	 *
 	 * @throws ClientExceptionInterface
 	 * @throws InvalidStateException the source does not support history
+	 * @throws LockFailedException the storage of locks does not work
 	 */
 	public function rebuild(?CacheEntity $cacheEntity = null): bool
 	{
 		return $this->ratingListCache->rebuild($cacheEntity ?? $this->cacheEntity);
 	}
 
+	/**
+	 * @throws CacheMissingDependencyException
+	 * @throws IOException
+	 * @throws LockFailedException
+	 */
 	private static function createCacheFactory(string|Dir $tempDir): CacheLockingFactoryInterface
 	{
 		return new CacheLockingFactory($tempDir);

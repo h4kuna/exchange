@@ -1,5 +1,13 @@
 # Changelog
 
+## v8.1
+
+- `h4kuna/critical-cache` 3 is required. The cache and its locks are still stored in the filesystem, the cache of v8.0 stays valid.
+- `symfony/lock` replaces `malkusch/lock` and is installed automatically. Remove `malkusch/lock` from your project if nothing else uses it.
+- Only one process downloads the rates, the others wait for them.
+- `h4kuna\CriticalCache\Exceptions\LockFailedException` is thrown when the storage of locks does not work.
+- If you pass your own lock to `CacheLockingFactory`, follow the [upgrade guide](https://github.com/h4kuna/critical-cache/blob/main/changelog.md) of `critical-cache`.
+
 ## v8.0
 
 CNB rates are downloaded from its [JSON API](https://api.cnb.cz/cnbapi/swagger-ui.html) instead of the txt file and the library has a new internal structure: [ApiClient](./src/ApiClient.php) with one endpoint for each bank.

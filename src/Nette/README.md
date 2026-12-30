@@ -7,11 +7,11 @@ It is a part of `h4kuna/exchange` since v8, it replaces the package [h4kuna/exch
 ## Installation
 
 ```sh
-composer require h4kuna/exchange h4kuna/number-format h4kuna/dir nette/di guzzlehttp/guzzle malkusch/lock nette/caching
+composer require h4kuna/exchange h4kuna/number-format h4kuna/dir nette/di guzzlehttp/guzzle nette/caching
 ```
 
 - `guzzlehttp/guzzle` is the default HTTP client and request factory. If a service of the type `Psr\Http\Client\ClientInterface` or `Psr\Http\Message\RequestFactoryInterface` is registered in the container, it is used instead.
-- `malkusch/lock` and `nette/caching` are required by the default cache.
+- `h4kuna/dir` and `nette/caching` are required by the default cache.
 - `nette/application` and `nette/http` are needed to initialize `ExchangeManager` automatically on each presenter, see [Request](#request).
 
 ## Registration

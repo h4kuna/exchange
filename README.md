@@ -26,11 +26,11 @@ composer require h4kuna/exchange
 
 Optional packages used by the default setup of `ExchangeFactory`:
 ```sh
-composer require guzzlehttp/guzzle guzzlehttp/psr7 h4kuna/dir malkusch/lock nette/caching
+composer require guzzlehttp/guzzle guzzlehttp/psr7 h4kuna/dir nette/caching
 ```
 
 - `guzzlehttp/guzzle` and `guzzlehttp/psr7` are the default PSR-18 HTTP client and PSR-17 request factory; you can pass your own implementation instead. The default client has a timeout of 5 seconds for the connection and 15 seconds for the whole request.
-- `h4kuna/dir`, `nette/caching` and `malkusch/lock` are used to build the default cache with locking; you can pass your own `RatingListCache` or `CacheLockingFactoryInterface` instead.
+- `h4kuna/dir` and `nette/caching` are used to build the default cache with locking; you can pass your own `RatingListCache` or `CacheLockingFactoryInterface` instead.
 - The extension `ext-simplexml` is needed for the drivers `Ecb` and `RB`.
 
 The cache is PSR-16 based, provided by [h4kuna/critical-cache](https://github.com/h4kuna/critical-cache).

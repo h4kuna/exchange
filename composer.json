@@ -14,11 +14,12 @@
   "require": {
     "php": ">=8.3",
     "h4kuna/cnb-api": "^1.0",
-    "h4kuna/critical-cache": "^1.0.5 || ^2.1.1",
+    "h4kuna/critical-cache": "^3.0",
     "nette/utils": "^3.2.11 || ^4.0.12",
     "psr/http-client": "^1.0",
     "psr/http-factory": "^1.0",
-    "psr/http-message": "^1.0 || ^2.0"
+    "psr/http-message": "^1.0 || ^2.0",
+    "symfony/lock": "^6.4 || ^7.0 || ^8.0"
   },
   "require-dev": {
     "guzzlehttp/guzzle": "^7.19.2 || ^8.9.1",
@@ -26,7 +27,6 @@
     "h4kuna/dir": "^0.1.8",
     "h4kuna/number-format": "^6.0.10",
     "latte/latte": "^3.0",
-    "malkusch/lock": "^3.1.2",
     "mockery/mockery": "^1.6.15",
     "nette/application": "^3.2",
     "nette/caching": "^3.4.3 || ^4.0",
@@ -42,7 +42,6 @@
   },
   "conflict": {
     "h4kuna/number-format": "<6.0.4",
-    "malkusch/lock": "<3.0",
     "nette/caching": "<3.3.1",
     "nette/di": "<3.1"
   },
@@ -57,7 +56,6 @@
     "guzzlehttp/psr7": "Minimum ^2.4 for guzzle.",
     "h4kuna/dir": "If you want to use build-in factory.",
     "h4kuna/number-format": "Minimum ^6.0.4, for the Nette extension.",
-    "malkusch/lock": "Minimum ^3.0, as default lock system.",
     "nette/application": "If you want to use the Nette extension with presenters and Latte filters.",
     "nette/caching": "Minimum ^3.3.1, if you have not own PSR-16 implementation.",
     "nette/di": "Minimum ^3.1, for the Nette extension."

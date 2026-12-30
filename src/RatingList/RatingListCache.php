@@ -2,6 +2,7 @@
 
 namespace h4kuna\Exchange\RatingList;
 
+use h4kuna\CriticalCache\Exceptions\LockFailedException;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
 use h4kuna\CriticalCache\Utils\Dependency;
 use h4kuna\Exchange\Download\SourceDownloadInterface;
@@ -35,6 +36,7 @@ final class RatingListCache
 	/**
 	 * @throws ClientExceptionInterface
 	 * @throws InvalidStateException
+	 * @throws LockFailedException
 	 */
 	public function build(CacheEntity $cacheEntity): RatingListInterface
 	{
@@ -65,6 +67,7 @@ final class RatingListCache
 	/**
 	 * @throws ClientExceptionInterface
 	 * @throws InvalidStateException
+	 * @throws LockFailedException
 	 */
 	private function load(CacheEntity $cacheEntity): ?RatingListInterface
 	{
@@ -121,6 +124,7 @@ final class RatingListCache
 	/**
 	 * @throws ClientExceptionInterface
 	 * @throws InvalidStateException
+	 * @throws LockFailedException
 	 */
 	public function rebuild(CacheEntity $cacheEntity): bool
 	{
