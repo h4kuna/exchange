@@ -9,20 +9,25 @@ use DateTimeInterface;
 use DateTimeZone;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
+use h4kuna\Exchange\ApiClient;
 use h4kuna\Exchange\Currency\Property;
+use h4kuna\Exchange\CurrencyInterface;
 use h4kuna\Exchange\Download\SourceDownload;
 use h4kuna\Exchange\Driver\Cnb\Day as CnbDay;
-use h4kuna\Exchange\Driver\Cnb\Property as CnbProperty;
 use h4kuna\Exchange\Driver\Ecb\Day as EcbDay;
 use h4kuna\Exchange\Driver\RB\DayBuy;
 use h4kuna\Exchange\Driver\RB\DayCenter;
 use h4kuna\Exchange\Driver\RB\DaySell;
 use h4kuna\Exchange\Exceptions\InvalidStateException;
+use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
+use h4kuna\Exchange\RatingList\RatingListInterface;
 use h4kuna\Exchange\Utils;
 use Tester\Assert;
 use Tester\TestCase;
+use function array_intersect_key;
 use function array_keys;
 use function assert;
+use function iterator_to_array;
 
 /**
  * @testCase
@@ -39,7 +44,7 @@ final class SourceDownloadTest extends TestCase
 		$actual = new DateTimeImmutable('today 00:30', new DateTimeZone('Europe/Prague'));
 		Assert::same(self::format($actual), self::format($rateList->getExpire()));
 		Assert::null($rateList->getRequest());
-		Assert::same(['EUR', 'USD', 'CZK'], array_keys((array) $rateList->getIterator()));
+		Assert::same(['EUR', 'USD', 'CZK'], array_keys(self::rates($rateList)));
 	}
 
 	public function testRbPast(): void
@@ -57,19 +62,19 @@ final class SourceDownloadTest extends TestCase
 			// saturday, the rate list is from friday or earlier when friday is a holiday
 			Assert::true($rateList->getDate() < $date);
 			Assert::true($rateList->getDate() >= $date->modify('-4 days'));
-			Assert::same(['EUR', 'USD', 'CZK'], array_keys((array) $rateList->getIterator()));
+			Assert::same(['EUR', 'USD', 'CZK'], array_keys(self::rates($rateList)));
 		}
 
-		$centerRates = (array) $center->getIterator();
-		$sellRates = (array) $sell->getIterator();
-		$buyRates = (array) $buy->getIterator();
+		$centerRates = self::rates($center);
+		$sellRates = self::rates($sell);
+		$buyRates = self::rates($buy);
 		foreach (['EUR', 'USD'] as $code) {
 			$centerRate = $centerRates[$code];
 			$sellRate = $sellRates[$code];
 			$buyRate = $buyRates[$code];
 			assert($centerRate instanceof Property && $sellRate instanceof Property && $buyRate instanceof Property);
 			Assert::same(1, $centerRate->foreign);
-			Assert::same($code, $centerRate->code);
+			Assert::same($code, $centerRate->getCode());
 			Assert::true($buyRate->home < $centerRate->home);
 			Assert::true($centerRate->home < $sellRate->home);
 		}
@@ -79,12 +84,11 @@ final class SourceDownloadTest extends TestCase
 
 	public function testCnbToday(): void
 	{
-		$source = self::createSourceDownload([]);
+		$source = self::createSourceDownload();
 
 		$rateList = $source->execute(new CnbDay(), null);
 
-		$actual = new DateTimeImmutable('today 15:00', new DateTimeZone('Europe/Prague'));
-		Assert::same(self::format($actual), self::format($rateList->getExpire()));
+		self::assertExpire(new DateTimeImmutable('today 14:30', new DateTimeZone('Europe/Prague')), $rateList);
 		Assert::null($rateList->getRequest());
 		Assert::same([
 			'CZK',
@@ -129,33 +133,27 @@ final class SourceDownloadTest extends TestCase
 		$rateList = $source->execute(new CnbDay(), $request);
 
 		$properties = [
-			'CZK' => new CnbProperty(
+			'CZK' => new Property(
 				foreign: 1,
 				home: 1.0,
 				code: 'CZK',
-				country: 'Česká Republika',
-				name: 'koruna',
 			),
-			'EUR' => new CnbProperty(
+			'EUR' => new Property(
 				foreign: 1,
 				home: 24.875,
 				code: 'EUR',
-				country: 'EMU',
-				name: 'euro',
 			),
-			'USD' => new CnbProperty(
+			'USD' => new Property(
 				foreign: 1,
 				home: 22.853,
 				code: 'USD',
-				country: 'USA',
-				name: 'dolar',
 			),
 		];
 
 		Assert::null($rateList->getExpire());
 		Assert::same(self::format($request), self::format($rateList->getRequest()));
 		Assert::same(self::format($request->modify('-1 day')), self::format($rateList->getDate()));
-		Assert::equal($properties, (array) $rateList->getIterator());
+		Assert::equal($properties, self::rates($rateList));
 	}
 
 	public function testEcbToday(): void
@@ -164,10 +162,9 @@ final class SourceDownloadTest extends TestCase
 
 		$rateList = $source->execute(new EcbDay(), null);
 
-		$actual = new DateTimeImmutable('today 00:30', new DateTimeZone('Europe/Berlin'));
-		Assert::same(self::format($actual), self::format($rateList->getExpire()));
+		self::assertExpire(new DateTimeImmutable('today 16:00', new DateTimeZone('Europe/Berlin')), $rateList);
 		Assert::null($rateList->getRequest());
-		Assert::same(['USD', 'CZK', 'EUR'], array_keys((array) $rateList->getIterator()));
+		Assert::same(['USD', 'CZK', 'EUR'], array_keys(self::rates($rateList)));
 	}
 
 	public function testEcbPast(): void
@@ -177,6 +174,18 @@ final class SourceDownloadTest extends TestCase
 
 			$source->execute(new EcbDay(), self::pastDate());
 		}, InvalidStateException::class, 'Ecb does not support history.');
+	}
+
+	private static function assertExpire(
+		DateTimeImmutable $refresh,
+		RatingListInterface $ratingList,
+	): void
+	{
+		if (Utils::isLate($ratingList->getDate(), $refresh, Utils::now($refresh->getTimezone()))) {
+			Assert::true($ratingList->getExpire() <= new DateTimeImmutable('+30 minutes')); // holiday or late publication
+		} else {
+			Assert::same(self::format($refresh->modify('+30 minutes')), self::format($ratingList->getExpire()));
+		}
 	}
 
 	private static function format(?DateTimeInterface $dateTime): string
@@ -198,15 +207,16 @@ final class SourceDownloadTest extends TestCase
 	}
 
 	/**
-	 * @param array<string>|null $allowedCurrencies
+	 * @return array<string, CurrencyInterface>
 	 */
-	private static function createSourceDownload(?array $allowedCurrencies = null): SourceDownload
+	private static function rates(RatingListInterface $ratingList): array
 	{
-		return new SourceDownload(new Client(), new HttpFactory(), Utils::transformCurrencies($allowedCurrencies ?? [
-			'CZK',
-			'EUR',
-			'USD',
-		]));
+		return array_intersect_key(iterator_to_array($ratingList), ['CZK' => 0, 'EUR' => 1, 'USD' => 2]);
+	}
+
+	private static function createSourceDownload(): SourceDownload
+	{
+		return new SourceDownload(new ApiClient(new Client(), new HttpFactory(), new XmlHydrator()));
 	}
 
 }

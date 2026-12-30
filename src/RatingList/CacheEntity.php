@@ -8,10 +8,7 @@ use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\Utils;
 use function str_replace;
 
-/**
- * readonly php 8.2+
- */
-final class CacheEntity
+final readonly class CacheEntity
 {
 
 	public ?DateTimeInterface $date;
@@ -29,11 +26,11 @@ final class CacheEntity
 	)
 	{
 		$this->source = $source ?? new Day();
-		$this->date = $date !== null && Utils::isTodayAndFuture($date, $this->source->getTimeZone()) ? null : $date;
+		$this->date = Utils::toImmutable($date, $this->source->getTimeZone()); // the key must be for the same day as the request
 
 		$cacheKey = self::makeCacheKey($this->source, $this->date);
 		$this->cacheKeyTtl = self::joinKey($cacheKey, 'ttl');
-		$this->cacheKeyAll = self::joinKey($cacheKey, 'all.v7.1');
+		$this->cacheKeyAll = self::joinKey($cacheKey, 'all.v8');
 	}
 
 	private static function makeCacheKey(

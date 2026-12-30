@@ -4,6 +4,7 @@ namespace h4kuna\Exchange\Tests\RatingList;
 
 require_once __DIR__ . '/../../bootstrap.php';
 
+use DateTime;
 use DateTimeImmutable;
 use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
@@ -26,6 +27,29 @@ final class RatingListTest extends TestCase
 
 		Assert::exception(static fn () => $ratingList->getSafe(''), UnknownCurrencyException::class, '[empty string]');
 		Assert::exception(static fn () => $ratingList->getSafe('AAA'), UnknownCurrencyException::class, 'AAA');
+	}
+
+	/**
+	 * @return array<array{?DateTime, bool}>
+	 */
+	protected function provideIsValid(): array
+	{
+		return [
+			[null, true], // past rates do not expire
+			[new DateTime('+1 hour'), true],
+			[new DateTime('-1 hour'), false],
+		];
+	}
+
+	/**
+	 * @dataProvider provideIsValid
+	 */
+	public function testIsValid(
+		?DateTime $expire,
+		bool $expected,
+	): void
+	{
+		Assert::same($expected, (new RatingList(new DateTimeImmutable(), null, $expire, []))->isValid());
 	}
 
 }

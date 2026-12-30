@@ -6,54 +6,49 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use h4kuna\Exchange\Exceptions\InvalidStateException;
-use h4kuna\Exchange\Exceptions\XmlResponseFailedException;
+use h4kuna\Exchange\Exceptions\LogicException;
+use h4kuna\Exchange\Exceptions\ServerResponseException;
 use Nette\StaticClass;
 use Nette\Utils\DateTime as NetteDateTime;
-use Psr\Http\Message\ResponseInterface;
-use SimpleXMLElement;
+use Throwable;
 use function array_flip;
 use function array_map;
-use function is_string;
-use function simplexml_load_string;
-use function sprintf;
 use function strtoupper;
-use function strtr;
 use function time;
-use function trim;
 
 final class Utils
 {
 
 	use StaticClass;
 
-	public const DateFormat = 'Y-m-d';
+	public const string DateFormat = 'Y-m-d';
 
-	public const CacheMinutes = NetteDateTime::MINUTE * 30;
+	public const int CacheMinutes = NetteDateTime::MINUTE * 30;
 
-
-	/**
-	 * Stroke replace by point
-	 */
-	public static function stroke2point(string $str): string
-	{
-		return trim(strtr($str, [',' => '.']));
-	}
-
-	public static function createSimpleXMLElement(ResponseInterface $response): SimpleXMLElement
-	{
-		$xml = @simplexml_load_string($response->getBody()->getContents());
-
-		if ($xml === false) {
-			throw new XmlResponseFailedException((string) $response->getStatusCode());
-		}
-
-		return $xml;
-	}
 
 	public static function createTimeZone(string|DateTimeZone $timeZone): DateTimeZone
 	{
-		return is_string($timeZone) ? new DateTimeZone($timeZone) : $timeZone;
+		if ($timeZone instanceof DateTimeZone) {
+			return $timeZone;
+		}
+
+		try {
+			return new DateTimeZone($timeZone);
+		} catch (Throwable $e) {
+			throw new LogicException("Invalid time zone \"$timeZone\".", $e);
+		}
+	}
+
+	public static function createDateTime(
+		string $value,
+		DateTimeZone $timeZone,
+	): DateTimeImmutable
+	{
+		try {
+			return new DateTimeImmutable($value, $timeZone);
+		} catch (Throwable $e) {
+			throw new LogicException("Invalid date \"$value\".", $e);
+		}
 	}
 
 	public static function toImmutable(
@@ -65,25 +60,13 @@ final class Utils
 			return null;
 		}
 
-		if (self::isSameTimeOffsetTimeZone($date, $timeZone) === false || ($date instanceof DateTimeImmutable) === false) {
-			$date = (new DateTimeImmutable('now', $timeZone))
-				->setTimestamp($date->getTimestamp());
-		}
+		$date = DateTimeImmutable::createFromInterface($date)->setTimezone($timeZone);
 
 		if (self::isTodayAndFuture($date, $timeZone)) {
 			return null;
 		}
 
 		return $date;
-	}
-
-	private static function isSameTimeOffsetTimeZone(
-		DateTimeInterface $date,
-		DateTimeZone $timeZone,
-	): bool
-	{
-		$now = new DateTimeImmutable();
-		return $date->getTimezone()->getOffset($now) === $timeZone->getOffset($now);
 	}
 
 	public static function isTodayAndFuture(
@@ -94,11 +77,50 @@ final class Utils
 		return $date->format(self::DateFormat) >= (self::now($timeZone))->format(self::DateFormat);
 	}
 
+	/**
+	 * The bank may publish the rates later than expected, old rates must not be stored until the next day.
+	 */
+	public static function nextRefresh(
+		DateTimeImmutable $validFor,
+		string $refresh,
+		DateTimeZone $timeZone,
+	): string
+	{
+		if (self::isLate($validFor, self::createDateTime($refresh, $timeZone), self::now($timeZone))) {
+			return 'now';
+		}
+
+		return $refresh;
+	}
+
+	/**
+	 * The rates for today should have been published, but they were not. A holiday looks the same.
+	 */
+	public static function isLate(
+		DateTimeImmutable $validFor,
+		DateTimeImmutable $refresh,
+		DateTimeImmutable $now,
+	): bool
+	{
+		if ($now < $refresh) {
+			return false;
+		}
+
+		if ((int) $now->format('N') > 5) { // weekend
+			return false;
+		}
+
+		return $validFor->format(self::DateFormat) < $now->format(self::DateFormat);
+	}
+
 	public static function now(DateTimeZone $timeZone): DateTimeImmutable
 	{
 		return new DateTimeImmutable('now', $timeZone);
 	}
 
+	/**
+	 * @throws ServerResponseException
+	 */
 	public static function createFromFormat(
 		string $format,
 		string $value,
@@ -107,7 +129,7 @@ final class Utils
 	{
 		$date = DateTimeImmutable::createFromFormat($format, $value, $timezone);
 		if ($date === false) {
-			throw new InvalidStateException(sprintf('Can not create DateTime object from source "%s" with format "%s".', $value, $format));
+			throw ServerResponseException::forInvalidDate($value, $format);
 		}
 
 		return $date;

@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
 use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\Download\SourceDownloadInterface;
-use h4kuna\Exchange\Exceptions\FrozenMethodException;
+use h4kuna\Exchange\Exceptions\LogicException;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
 use h4kuna\Exchange\Exchange;
 use h4kuna\Exchange\RatingList\CacheEntity;
@@ -17,9 +17,7 @@ use h4kuna\Exchange\RatingList\RatingListCache;
 use Mockery\MockInterface;
 use Tester\Assert;
 use Tester\TestCase;
-use TypeError;
 use function mock;
-use const E_WARNING;
 
 final class ExchangeTest extends TestCase
 {
@@ -41,13 +39,10 @@ final class ExchangeTest extends TestCase
 		Assert::same(26.0, $exchange->change(1, 'EUR', 'CZK'));
 		Assert::same(50.0, $exchange->change(100, 'USD', 'EUR'));
 
-		Assert::exception(static function () use ($exchange): void {
-			Assert::error(static fn () => $exchange->change(100, 'BBB', 'EUR'), E_WARNING);
-		}, TypeError::class);
+		Assert::same(50.0, $exchange->change(100, 'usd', 'eur'));
 
-		Assert::exception(static function () use ($exchange): void {
-			Assert::error(static fn () => $exchange->change(100, 'USD', ''), E_WARNING);
-		}, TypeError::class);
+		Assert::exception(static fn () => $exchange->change(100, 'BBB', 'EUR'), UnknownCurrencyException::class, 'BBB');
+		Assert::exception(static fn () => $exchange->change(100, 'USD', ''), UnknownCurrencyException::class, '[empty string]');
 	}
 
 	public function testIteratorAggregate(): void
@@ -67,15 +62,17 @@ final class ExchangeTest extends TestCase
 		$exchange = self::createExchange();
 		Assert::same('EUR', $exchange['EUR']->getCode());
 		Assert::true(isset($exchange['EUR']));
+		Assert::true(isset($exchange['eur']));
+		Assert::same('EUR', ($exchange['eur'] ?? null)?->getCode());
 		Assert::false(isset($exchange['CCC']));
 
 		Assert::exception(static function () use ($exchange): void {
 			unset($exchange['EUR']);
-		}, FrozenMethodException::class);
+		}, LogicException::class);
 
 		Assert::exception(static function () use ($exchange): void {
 			$exchange['EUR'] = 'foo'; // @phpstan-ignore-line
-		}, FrozenMethodException::class);
+		}, LogicException::class);
 
 		Assert::exception(static fn () => $exchange['AAA'], UnknownCurrencyException::class);
 

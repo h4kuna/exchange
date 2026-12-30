@@ -1,10 +1,26 @@
 parameters:
 	level: max
+	checkMissingOverrideMethodAttribute: true
 	paths:
 		- src
 		- tests/src
 	bootstrapFiles:
 		- tests/bootstrap.php
+	exceptions:
+		check:
+			missingCheckedExceptionInThrows: true
+			tooWideThrowType: true
+		uncheckedExceptionClasses:
+			- LogicException
+			- Psr\SimpleCache\InvalidArgumentException # invalid key, the library creates the keys itself
+	ignoreErrors:
+		- # @throws is not needed in tests
+			identifier: missingType.checkedException
+			path: tests/*
+			reportUnmatched: false
+		- # exceptions of the container compilation, they are for the developer
+			identifier: missingType.checkedException
+			path: src/Nette/DI/*
 
 includes:
 	- vendor/phpstan/phpstan-strict-rules/rules.neon

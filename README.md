@@ -10,27 +10,28 @@ Part of the [h4kuna PHP libraries](https://github.com/h4kuna/library), see the o
 
 Exchange is a PHP library for working with currencies: it downloads exchange rates and converts prices between currencies.
 
-Here is the [changelog](changelog.md).
+The changes between versions, including the upgrade to v8, are in the [changelog](changelog.md).
 
 ## Framework extensions
 
-- [Nette extension](//github.com/h4kuna/exchange-nette)
+- [Nette](src/Nette/README.md), part of this package since v8, it replaces [h4kuna/exchange-nette](https://github.com/h4kuna/exchange-nette)
 
 ## Installation via composer
 
-Requires PHP 8.2 or newer.
+Requires PHP 8.3 or newer.
 
 ```sh
-$ composer require h4kuna/exchange
+composer require h4kuna/exchange
 ```
 
 Optional packages used by the default setup of `ExchangeFactory`:
 ```sh
-$ composer require guzzlehttp/guzzle guzzlehttp/psr7 h4kuna/dir malkusch/lock nette/caching
+composer require guzzlehttp/guzzle guzzlehttp/psr7 h4kuna/dir malkusch/lock nette/caching
 ```
 
-- `guzzlehttp/guzzle` and `guzzlehttp/psr7` are the default PSR-18 HTTP client and PSR-17 request factory; you can pass your own implementation instead.
+- `guzzlehttp/guzzle` and `guzzlehttp/psr7` are the default PSR-18 HTTP client and PSR-17 request factory; you can pass your own implementation instead. The default client has a timeout of 5 seconds for the connection and 15 seconds for the whole request.
 - `h4kuna/dir`, `nette/caching` and `malkusch/lock` are used to build the default cache with locking; you can pass your own `RatingListCache` or `CacheLockingFactoryInterface` instead.
+- The extension `ext-simplexml` is needed for the drivers `Ecb` and `RB`.
 
 The cache is PSR-16 based, provided by [h4kuna/critical-cache](//github.com/h4kuna/critical-cache).
 
@@ -72,12 +73,12 @@ use h4kuna\Exchange\RatingList\RatingList;
 	$exchange = new Exchange('EUR', $ratingList, 'USD');
 }
 
-echo $exchange->change(100) . PHP_EOL; // EUR -> USD = 125.0
+echo $exchange->change(100) . PHP_EOL; // EUR -> USD = 125
 
-// currency codes passed to change() must be upper case
-echo $exchange->change(100, 'CZK') . PHP_EOL; // CZK -> USD = 5.0
-echo $exchange->change(100, null, 'CZK') . PHP_EOL; // EUR -> CZK = 2500.0
-echo $exchange->change(100, 'USD', 'CZK') . PHP_EOL; // USD -> CZK = 2000.0
+// currency codes are case-insensitive, an unknown currency throws UnknownCurrencyException
+echo $exchange->change(100, 'CZK') . PHP_EOL; // CZK -> USD = 5
+echo $exchange->change(100, null, 'CZK') . PHP_EOL; // EUR -> CZK = 2500
+echo $exchange->change(100, 'USD', 'CZK') . PHP_EOL; // USD -> CZK = 2000
 ```
 
 ### Change driver and date
@@ -92,7 +93,66 @@ $exchangePast = $exchangeFactory->create(cacheEntity: new CacheEntity(new DateTi
 echo $exchangePast->change(100) . PHP_EOL;
 ```
 
-The second argument of `CacheEntity` is the driver, e.g. `new CacheEntity(null, new \h4kuna\Exchange\Driver\Ecb\Day)` for the current ECB rates.
+The second argument of `CacheEntity` is the driver, e.g. `new CacheEntity(null, new \h4kuna\Exchange\Driver\Ecb\Day)` for the current ECB rates. ECB does not support history, `InvalidStateException` is thrown for a date in the past.
+
+The driver of CNB uses the [JSON API](https://api.cnb.cz/cnbapi/swagger-ui.html). If the bank has no rates for the requested date, [ServerResponseException](src/Exceptions/ServerResponseException.php) is thrown.
+
+### Own driver
+
+Implement [Source](src/Driver/Source.php) and pass it to `CacheEntity`. The method `download()` returns `SourceData` with a list of currencies. If the source is not one of the banks in `ApiClient`, pass your own HTTP client to the constructor of the driver. Throw an exception implementing `Psr\Http\Client\ClientExceptionInterface` when the download fails, the last stored rates are used then.
+
+```php
+use h4kuna\Exchange\ApiClient;
+use h4kuna\Exchange\Currency\Property;
+use h4kuna\Exchange\Download\SourceData;
+use h4kuna\Exchange\Driver\Source;
+use h4kuna\Exchange\RatingList\CacheEntity;
+
+final class MyDriver implements Source
+{
+
+	public function getTimeZone(): DateTimeZone
+	{
+		return new DateTimeZone('Europe/Prague');
+	}
+
+	public function download(ApiClient $apiClient, ?DateTimeInterface $date): SourceData
+	{
+		return new SourceData(
+			new DateTimeImmutable('today', $this->getTimeZone()), // the rates are valid for this day
+			'today 14:30:00', // refresh time
+			[
+				new Property(1, 1.0, 'CZK'),
+				new Property(1, 25.0, 'EUR'),
+			],
+		);
+	}
+
+}
+
+$exchange = $exchangeFactory->create('EUR', 'CZK', new CacheEntity(null, new MyDriver()));
+```
+
+### Use endpoints directly
+
+[ApiClient](src/ApiClient.php) returns typed responses of the banks, without cache. The method `cnb()` returns the client of [h4kuna/cnb-api](https://github.com/h4kuna/cnb-api), which offers also PRIBOR, averages of rates and other data.
+
+```php
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
+use h4kuna\CnbApi\Enum\Language;
+use h4kuna\Exchange\ApiClient;
+use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
+
+$apiClient = new ApiClient(new Client(), new HttpFactory(), new XmlHydrator());
+
+foreach ($apiClient->cnb()->exRates()->daily(new DateTime('2026-12-23'), Language::Czech) as $rate) {
+	echo "$rate->validFor: $rate->amount $rate->currencyCode = $rate->rate CZK" . PHP_EOL;
+}
+
+$apiClient->ecb()->daily();
+$apiClient->rb()->rates(null); // null is for the current rates
+```
 
 ### Array access and iteration
 
@@ -111,15 +171,25 @@ foreach ($exchange as $code => $property) {
 
 ## Caching
 
-The cache of current rates expires automatically 30 minutes after the refresh time of the driver, the `$refresh` argument of the driver constructor (e.g. `today 14:30:00` for `Cnb\Day`). It is a little better to rebuild the cache by cron, because then no request on the server has to wait for the download. Run the cron within the last 29 minutes before the cache expires.
+By default the cache is stored in the directory `h4kuna/exchange` in the system temporary directory. Set your own absolute path by the argument `tempDir`:
 
 ```php
-use h4kuna\Exchange\RatingList\RatingListCache;
-use h4kuna\Exchange\RatingList\CacheEntity;
-use h4kuna\Exchange\Driver\Cnb\Day;
+use h4kuna\Exchange\ExchangeFactory;
 
-/** @var RatingListCache $ratingListCache */
-$ratingListCache->rebuild(new CacheEntity(null, new Day));
+$exchangeFactory = new ExchangeFactory(tempDir: __DIR__ . '/temp');
 ```
 
-In the example, `h4kuna\Exchange\Driver\Cnb\Day` has the refresh time 14:30, so the cache expires at 15:00. Run the cron every day at 14:32.
+The cache of current rates expires 30 minutes after the refresh time of the driver, which is the `$refresh` argument of its constructor. For `Cnb\Day` it is `today 14:30:00`, so the cache expires at 15:00, for `Ecb\Day` it is `today 16:00:00`. Historical rates do not expire.
+
+If CNB or ECB has not published new rates after the refresh time on a working day, the old ones are returned and the download is repeated after 30 minutes. A public holiday looks the same, so the download is repeated until midnight.
+
+### Rebuild by cron
+
+Rebuild the cache by cron, then no request on the server has to wait for the download. Run it within the last 29 minutes before the cache expires, for `Cnb\Day` every day at 14:32.
+
+```php
+/** @var \h4kuna\Exchange\ExchangeFactory $exchangeFactory with the same arguments as in the application */
+$exchangeFactory->rebuild();
+```
+
+Pass `CacheEntity` for another driver, e.g. `$exchangeFactory->rebuild(new CacheEntity(null, new \h4kuna\Exchange\Driver\Ecb\Day))` at 16:02.

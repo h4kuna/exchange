@@ -4,21 +4,18 @@ namespace h4kuna\Exchange\Driver\Cnb;
 
 use DateTimeInterface;
 use DateTimeZone;
+use h4kuna\CnbApi\Enum\Language;
+use h4kuna\CnbApi\Exceptions\ServerResponseException as CnbServerResponseException;
+use h4kuna\Exchange\ApiClient;
+use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\Download\SourceData;
 use h4kuna\Exchange\Driver\Source;
+use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Utils;
-use Psr\Http\Message\ResponseInterface;
-use function assert;
-use function explode;
-use function floatval;
-use function http_build_query;
-use function intval;
-use function is_string;
+use Override;
 
 class Day implements Source
 {
-
-	public static string $url = 'https://www.cnb.cz/cs/financni_trhy/devizovy_trh/kurzy_devizoveho_trhu/denni_kurz.txt';
 
 	private DateTimeZone $timeZone;
 
@@ -31,48 +28,40 @@ class Day implements Source
 		$this->timeZone = Utils::createTimeZone($timeZone);
 	}
 
+	#[Override]
 	public function getTimeZone(): DateTimeZone
 	{
 		return $this->timeZone;
 	}
 
-	public function makeUrl(?DateTimeInterface $date): string
+	/**
+	 * @throws ServerResponseException
+	 */
+	#[Override]
+	public function download(
+		ApiClient $apiClient,
+		?DateTimeInterface $date,
+	): SourceData
 	{
-		$url = self::$url;
-
-		if ($date === null) {
-			return $url;
+		try {
+			$rates = $apiClient->cnb()->exRates()->daily($date, Language::Czech);
+		} catch (CnbServerResponseException $e) {
+			throw ServerResponseException::fromException($e);
 		}
 
-		return "$url?" . http_build_query([
-				'date' => $date->format('d.m.Y'),
-			]);
-	}
+		if ($rates === []) { // a date without rates is not an error of the API
+			throw ServerResponseException::forMissingRates();
+		}
 
-	public function createSourceData(ResponseInterface $response): SourceData
-	{
-		$data = $response->getBody()->getContents();
-		$list = explode("\n", Utils::stroke2point($data));
-		$list[1] = 'Česká Republika|koruna|1|CZK|1';
+		// CZK is not in the response
+		$properties = [new Property(1, 1.0, 'CZK')];
+		foreach ($rates as $rate) {
+			$properties[] = new Property($rate->amount, $rate->rate, $rate->currencyCode);
+		}
 
-		$date = Utils::createFromFormat('!d.m.Y', explode(' ', $list[0])[0], $this->timeZone);
-		unset($list[0]);
+		$validFor = Utils::createFromFormat('!Y-m-d', $rates[0]->validFor, $this->timeZone);
 
-		return new SourceData($date, $this->refresh, $list);
-	}
-
-	public function createProperty(mixed $row): Property
-	{
-		assert(is_string($row));
-		$currency = explode('|', $row);
-
-		return new Property(
-			intval($currency[2]),
-			floatval($currency[4]),
-			$currency[3],
-			$currency[0],
-			$currency[1],
-		);
+		return new SourceData($validFor, Utils::nextRefresh($validFor, $this->refresh, $this->timeZone), $properties);
 	}
 
 }

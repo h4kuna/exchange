@@ -4,19 +4,25 @@ namespace h4kuna\Exchange\Driver;
 
 use DateTimeInterface;
 use DateTimeZone;
-use h4kuna\Exchange\CurrencyInterface;
+use h4kuna\Exchange\ApiClient;
 use h4kuna\Exchange\Download\SourceData;
-use Psr\Http\Message\ResponseInterface;
+use h4kuna\Exchange\Exceptions\InvalidStateException;
+use Psr\Http\Client\ClientExceptionInterface;
 
 interface Source
 {
 
-	public function makeUrl(?DateTimeInterface $date): string;
-
 	public function getTimeZone(): DateTimeZone;
 
-	public function createSourceData(ResponseInterface $response): SourceData;
-
-	public function createProperty(mixed $row): CurrencyInterface;
+	/**
+	 * @param ?DateTimeInterface $date null is for the current rates
+	 *
+	 * @throws ClientExceptionInterface the last stored rates are used, if they exist
+	 * @throws InvalidStateException the source does not support history
+	 */
+	public function download(
+		ApiClient $apiClient,
+		?DateTimeInterface $date,
+	): SourceData;
 
 }

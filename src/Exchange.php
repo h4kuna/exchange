@@ -6,11 +6,12 @@ use ArrayAccess;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
 use h4kuna\Exchange\RatingList\RatingListInterface;
 use IteratorAggregate;
+use Override;
+use function strtoupper;
 
 /**
  * @implements IteratorAggregate<string, CurrencyInterface>
  * @implements ArrayAccess<string, CurrencyInterface>
- * properties become readonly
  *
  * @since 2009-06-22 - version 0.5
  */
@@ -24,10 +25,12 @@ class Exchange implements IteratorAggregate, ArrayAccess
 
 	/**
 	 * @param RatingListInterface<CurrencyInterface> $ratingList
+	 *
+	 * @throws UnknownCurrencyException
 	 */
 	public function __construct(
 		string|CurrencyInterface $from,
-		public RatingListInterface $ratingList,
+		public readonly RatingListInterface $ratingList,
 		string|CurrencyInterface|null $to = null,
 	)
 	{
@@ -47,6 +50,8 @@ class Exchange implements IteratorAggregate, ArrayAccess
 
 	/**
 	 * Transfer number by exchange rate.
+	 *
+	 * @throws UnknownCurrencyException
 	 */
 	public function change(
 		float|int|null $price,
@@ -67,14 +72,28 @@ class Exchange implements IteratorAggregate, ArrayAccess
 		return (float) $price;
 	}
 
+	/**
+	 * @throws UnknownCurrencyException
+	 */
 	public function getFrom(?string $from = null): CurrencyInterface
 	{
-		return $from === null ? $this->from : $this->ratingList->get($from);
+		if ($from === null) {
+			return $this->from;
+		}
+
+		return $this->get($from);
 	}
 
+	/**
+	 * @throws UnknownCurrencyException
+	 */
 	public function getTo(?string $to = null): CurrencyInterface
 	{
-		return $to === null ? $this->to : $this->ratingList->get($to);
+		if ($to === null) {
+			return $this->to;
+		}
+
+		return $this->get($to);
 	}
 
 	public function isValid(): bool
@@ -85,21 +104,25 @@ class Exchange implements IteratorAggregate, ArrayAccess
 	/**
 	 * @return RatingListInterface<CurrencyInterface>
 	 */
+	#[Override]
 	public function getIterator(): RatingListInterface
 	{
 		return $this->ratingList;
 	}
 
+	#[Override]
 	public function offsetExists(mixed $offset): bool
 	{
-		return $this->ratingList->offsetExists($offset);
+		return $this->ratingList->offsetExists(strtoupper($offset));
 	}
 
+	#[Override]
 	public function offsetGet(mixed $offset): CurrencyInterface
 	{
 		return $this->get($offset);
 	}
 
+	#[Override]
 	public function offsetSet(
 		mixed $offset,
 		mixed $value,
@@ -108,6 +131,7 @@ class Exchange implements IteratorAggregate, ArrayAccess
 		$this->ratingList->offsetSet($offset, $value);
 	}
 
+	#[Override]
 	public function offsetUnset(mixed $offset): void
 	{
 		$this->ratingList->offsetUnset($offset);

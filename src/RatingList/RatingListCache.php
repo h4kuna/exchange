@@ -10,6 +10,8 @@ use h4kuna\Exchange\Utils;
 use Nette\Utils\DateTime;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\SimpleCache\CacheInterface;
+use function array_intersect_key;
+use function iterator_to_array;
 use function sprintf;
 use const DATE_RFC3339;
 
@@ -19,17 +21,52 @@ final class RatingListCache
 	public int $floatTtl = Utils::CacheMinutes - DateTime::MINUTE; // 29 minutes
 
 
+	/**
+	 * @param array<string, int> $allowedCurrencies currency code is key, empty array allows all
+	 */
 	public function __construct(
 		private CacheLocking $cache,
 		private SourceDownloadInterface $sourceDownload,
+		private array $allowedCurrencies = [],
 	)
 	{
 	}
 
 	/**
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
 	 */
 	public function build(CacheEntity $cacheEntity): RatingListInterface
+	{
+		$ratingList = $this->load($cacheEntity);
+		if ($ratingList === null) {
+			// the rates were lost, but their expiration is still stored
+			$this->cache->delete($cacheEntity->cacheKeyTtl);
+			$ratingList = $this->load($cacheEntity) ?? throw new InvalidStateException('Cache is broken.');
+		}
+
+		return $this->filter($ratingList);
+	}
+
+	/**
+	 * The cache may be shared by more instances, that is why all currencies are stored.
+	 */
+	private function filter(RatingListInterface $ratingList): RatingListInterface
+	{
+		if ($this->allowedCurrencies === []) {
+			return $ratingList;
+		}
+
+		$properties = array_intersect_key(iterator_to_array($ratingList), $this->allowedCurrencies);
+
+		return new RatingList($ratingList->getDate(), $ratingList->getRequest(), $ratingList->getExpire(), $properties);
+	}
+
+	/**
+	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
+	 */
+	private function load(CacheEntity $cacheEntity): ?RatingListInterface
 	{
 		$ratingList = null;
 
@@ -46,21 +83,19 @@ final class RatingListCache
 			return self::toDate($ratingList);
 		});
 
-		if ($ratingList === null) {
-			$ratingList = $this->cache->get($cacheEntity->cacheKeyAll);
-
-			if (($ratingList instanceof RatingListInterface) === false) {
-				throw new InvalidStateException('Cache is broken.');
-			}
+		$ratingList ??= $this->cache->get($cacheEntity->cacheKeyAll);
+		if ($ratingList instanceof RatingListInterface) {
+			return $ratingList;
 		}
 
-		return $ratingList;
+		return null;
 	}
 
 	/**
 	 * @return array{RatingListInterface, ?int}
 	 *
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
 	 */
 	private function buildCache(
 		CacheEntity $cacheEntity,
@@ -85,6 +120,7 @@ final class RatingListCache
 
 	/**
 	 * @throws ClientExceptionInterface
+	 * @throws InvalidStateException
 	 */
 	public function rebuild(CacheEntity $cacheEntity): bool
 	{

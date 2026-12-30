@@ -4,7 +4,7 @@ use h4kuna\Exchange\ExchangeFactory;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$factory = new ExchangeFactory(to: 'EUR', tempDir: __DIR__ . '/../tests/temp/example');
+$factory = new ExchangeFactory(to: 'EUR', tempDir: __DIR__ . '/../var/temp/example');
 
 $exchange = $factory->create();
 
