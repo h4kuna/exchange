@@ -6,8 +6,8 @@ use ArrayIterator;
 use DateTime;
 use DateTimeImmutable;
 use h4kuna\Exchange\CurrencyInterface;
-use h4kuna\Exchange\Exceptions\FrozenMethodException;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
+use LogicException;
 use function strtoupper;
 
 /**
@@ -57,12 +57,12 @@ final class RatingList implements RatingListInterface
 		mixed $value,
 	): void
 	{
-		throw new FrozenMethodException('deny, readonly');
+		throw new LogicException('deny, readonly');
 	}
 
 	public function offsetUnset(mixed $offset): void
 	{
-		throw new FrozenMethodException('deny, readonly');
+		throw new LogicException('deny, readonly');
 	}
 
 	public function getSafe(string $code): CurrencyInterface

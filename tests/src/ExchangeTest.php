@@ -8,12 +8,12 @@ use DateTimeImmutable;
 use h4kuna\CriticalCache\PSR16\CacheLocking;
 use h4kuna\Exchange\Currency\Property;
 use h4kuna\Exchange\Download\SourceDownloadInterface;
-use h4kuna\Exchange\Exceptions\FrozenMethodException;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
 use h4kuna\Exchange\Exchange;
 use h4kuna\Exchange\RatingList\CacheEntity;
 use h4kuna\Exchange\RatingList\RatingList;
 use h4kuna\Exchange\RatingList\RatingListCache;
+use LogicException;
 use Mockery\MockInterface;
 use Tester\Assert;
 use Tester\TestCase;
@@ -68,11 +68,11 @@ final class ExchangeTest extends TestCase
 
 		Assert::exception(static function () use ($exchange): void {
 			unset($exchange['EUR']);
-		}, FrozenMethodException::class);
+		}, LogicException::class);
 
 		Assert::exception(static function () use ($exchange): void {
 			$exchange['EUR'] = 'foo'; // @phpstan-ignore-line
-		}, FrozenMethodException::class);
+		}, LogicException::class);
 
 		Assert::exception(static fn () => $exchange['AAA'], UnknownCurrencyException::class);
 
