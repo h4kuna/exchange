@@ -5,6 +5,8 @@ namespace h4kuna\Exchange\Tests\Nette;
 use h4kuna\Exchange\Fixtures\ContainerFactory;
 use h4kuna\Exchange\Fixtures\SourceDownloadMock;
 use h4kuna\Exchange\Nette\Filters;
+use h4kuna\Format\Number\Parameters\ZeroClear;
+use h4kuna\Format\Number\Round;
 use Nette\Schema\Helpers;
 use Tester\Assert;
 use Tester\TestCase;
@@ -38,6 +40,19 @@ final class FiltersTest extends TestCase
 
 		Assert::same("83\u{A0}GBP", $filters->formatTo(100, 'GBP'));
 		Assert::same("125,00\u{A0}USD", $filters->formatTo(100, 'USD'));
+	}
+
+	public function testFormatOptionsFromConstants(): void
+	{
+		$filters = self::createFilters([
+			'defaultFormat' => [
+				'round' => Round::BY_CEIL,
+				'zeroClear' => ZeroClear::DECIMALS,
+			],
+		]);
+
+		Assert::same("83,34\u{A0}GBP", $filters->formatTo(100, 'GBP'));
+		Assert::same("2,5\u{A0}GBP", $filters->formatTo(3, 'GBP'));
 	}
 
 	/**

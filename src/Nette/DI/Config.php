@@ -3,9 +3,11 @@
 namespace h4kuna\Exchange\Nette\DI;
 
 use h4kuna\Exchange\Driver\Cnb\Day;
+use h4kuna\Format\Number\Parameters\ZeroClear;
+use h4kuna\Format\Number\Round;
 
 /**
- * @phpstan-type currency array{unit?: string, mask?: string, showUnitIfEmpty?: bool, nbsp?: bool, decimals?: int, decimalPoint?: string, thousandsSeparator?: string, zeroIsEmpty?: bool, emptyValue?: string, zeroClear?: int, round?: ?int}
+ * @phpstan-type currency array{unit?: string, mask?: string, showUnitIfEmpty?: bool, nbsp?: bool, decimals?: int, decimalPoint?: string, thousandsSeparator?: string, zeroIsEmpty?: bool, emptyValue?: string, zeroClear?: int|ZeroClear, round?: int|Round|null}
  */
 final class Config
 {

@@ -1,5 +1,9 @@
 # Changelog
 
+## v8.1.1
+
+- The Nette extension supports `h4kuna/number-format` 7. If the options `zeroClear` or `round` in your configuration are integers, replace them by the constants, e.g. `h4kuna\Format\Number\Round::BY_CEIL`.
+
 ## v8.1
 
 - `h4kuna/critical-cache` 3 is required. The cache and its locks are still stored in the filesystem, the cache of v8.0 stays valid.

@@ -26,6 +26,8 @@ The extension is ready to use, the other configuration is optional. By default, 
 
 For the format options of a currency, read [h4kuna/number-format](https://github.com/h4kuna/number-format). Currencies defined in your configuration are merged with the default ones, use `currencies!:` if you want to replace them.
 
+Both versions 6 and 7 of `h4kuna/number-format` are supported. Version 7 accepts only the constants in `zeroClear` and `round`, as in the example below, not integers.
+
 ```neon
 exchangeExtension:
     currencies:
