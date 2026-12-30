@@ -7,6 +7,7 @@ use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Http\CreatableFromArray;
 use Nette\Utils\Json;
 use Nette\Utils\JsonException;
+use Override;
 use Psr\Http\Message\ResponseInterface;
 use TypeError;
 use function is_array;
@@ -21,6 +22,7 @@ use const JSON_OBJECT_AS_ARRAY;
 final class XmlHydrator implements Hydrator
 {
 
+	#[Override]
 	public function hydrate(
 		ResponseInterface $response,
 		string $class,

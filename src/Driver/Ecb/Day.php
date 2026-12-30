@@ -11,6 +11,7 @@ use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\Exceptions\InvalidStateException;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Utils;
+use Override;
 
 class Day implements Source
 {
@@ -26,6 +27,7 @@ class Day implements Source
 		$this->timeZone = Utils::createTimeZone($timeZone);
 	}
 
+	#[Override]
 	public function getTimeZone(): DateTimeZone
 	{
 		return $this->timeZone;
@@ -35,6 +37,7 @@ class Day implements Source
 	 * @throws InvalidStateException
 	 * @throws ServerResponseException
 	 */
+	#[Override]
 	public function download(
 		ApiClient $apiClient,
 		?DateTimeInterface $date,

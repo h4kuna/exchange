@@ -4,6 +4,7 @@ namespace h4kuna\Exchange\Api\RB;
 
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Http\CreatableFromArray;
+use Override;
 use function is_string;
 
 /**
@@ -30,6 +31,7 @@ final readonly class Rate implements CreatableFromArray
 	/**
 	 * @throws ServerResponseException
 	 */
+	#[Override]
 	public static function createFromArray(array $data): static
 	{
 		return new self(

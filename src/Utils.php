@@ -21,9 +21,9 @@ final class Utils
 
 	use StaticClass;
 
-	public const DateFormat = 'Y-m-d';
+	public const string DateFormat = 'Y-m-d';
 
-	public const CacheMinutes = NetteDateTime::MINUTE * 30;
+	public const int CacheMinutes = NetteDateTime::MINUTE * 30;
 
 
 	public static function createTimeZone(string|DateTimeZone $timeZone): DateTimeZone

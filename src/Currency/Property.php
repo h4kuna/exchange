@@ -3,6 +3,7 @@
 namespace h4kuna\Exchange\Currency;
 
 use h4kuna\Exchange\CurrencyInterface;
+use Override;
 
 final class Property implements CurrencyInterface
 {
@@ -19,16 +20,19 @@ final class Property implements CurrencyInterface
 		$this->rate = $this->foreign === 0 ? 0.0 : $this->home / $this->foreign;
 	}
 
+	#[Override]
 	public function getRate(): float
 	{
 		return $this->rate;
 	}
 
+	#[Override]
 	public function getCode(): string
 	{
 		return $this->code;
 	}
 
+	#[Override]
 	public function __toString(): string
 	{
 		return $this->getCode();

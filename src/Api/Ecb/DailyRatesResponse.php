@@ -4,6 +4,7 @@ namespace h4kuna\Exchange\Api\Ecb;
 
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Http\CreatableFromArray;
+use Override;
 use function array_map;
 
 /**
@@ -28,6 +29,7 @@ final readonly class DailyRatesResponse implements CreatableFromArray
 	/**
 	 * @throws ServerResponseException
 	 */
+	#[Override]
 	public static function createFromArray(array $data): static
 	{
 		$day = $data['Cube']['Cube'] ?? [];

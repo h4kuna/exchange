@@ -12,6 +12,7 @@ use Mockery\MockInterface;
 use Nette\Http\IResponse;
 use Nette\Http\Request;
 use Nette\Http\UrlScript;
+use Override;
 use Tester\Assert;
 use Tester\TestCase;
 use function assert;
@@ -88,6 +89,7 @@ final class ExchangeManagerTest extends TestCase
 		return $codes;
 	}
 
+	#[Override]
 	protected function tearDown(): void
 	{
 		Mockery::close();

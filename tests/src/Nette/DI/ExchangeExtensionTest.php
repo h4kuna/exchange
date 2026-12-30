@@ -24,7 +24,7 @@ require_once __DIR__ . '/../../../bootstrap.php';
 final class ExchangeExtensionTest extends TestCase
 {
 
-	private const Mock = ['exchange.source.download' => SourceDownloadMock::class];
+	private const array Mock = ['exchange.source.download' => SourceDownloadMock::class];
 
 	public function testServices(): void
 	{

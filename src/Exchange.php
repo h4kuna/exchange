@@ -6,6 +6,7 @@ use ArrayAccess;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
 use h4kuna\Exchange\RatingList\RatingListInterface;
 use IteratorAggregate;
+use Override;
 use function strtoupper;
 
 /**
@@ -103,21 +104,25 @@ class Exchange implements IteratorAggregate, ArrayAccess
 	/**
 	 * @return RatingListInterface<CurrencyInterface>
 	 */
+	#[Override]
 	public function getIterator(): RatingListInterface
 	{
 		return $this->ratingList;
 	}
 
+	#[Override]
 	public function offsetExists(mixed $offset): bool
 	{
 		return $this->ratingList->offsetExists(strtoupper($offset));
 	}
 
+	#[Override]
 	public function offsetGet(mixed $offset): CurrencyInterface
 	{
 		return $this->get($offset);
 	}
 
+	#[Override]
 	public function offsetSet(
 		mixed $offset,
 		mixed $value,
@@ -126,6 +131,7 @@ class Exchange implements IteratorAggregate, ArrayAccess
 		$this->ratingList->offsetSet($offset, $value);
 	}
 
+	#[Override]
 	public function offsetUnset(mixed $offset): void
 	{
 		$this->ratingList->offsetUnset($offset);

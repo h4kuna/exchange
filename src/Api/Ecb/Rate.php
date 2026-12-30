@@ -4,6 +4,7 @@ namespace h4kuna\Exchange\Api\Ecb;
 
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Http\CreatableFromArray;
+use Override;
 
 /**
  * @implements CreatableFromArray<RateData>
@@ -26,6 +27,7 @@ final readonly class Rate implements CreatableFromArray
 	/**
 	 * @throws ServerResponseException
 	 */
+	#[Override]
 	public static function createFromArray(array $data): static
 	{
 		$rate = (float) ($data['@attributes']['rate'] ?? 0);

@@ -4,6 +4,7 @@ namespace h4kuna\Exchange\Api\RB;
 
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Http\CreatableFromArray;
+use Override;
 use function array_key_exists;
 use function array_map;
 
@@ -30,6 +31,7 @@ final readonly class RatesResponse implements CreatableFromArray
 	/**
 	 * @throws ServerResponseException
 	 */
+	#[Override]
 	public static function createFromArray(array $data): static
 	{
 		$list = self::newestList($data['exchangeRateList'] ?? []);

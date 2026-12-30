@@ -13,7 +13,7 @@ use function strtoupper;
 class ExchangeManager
 {
 
-	private const EMPTY_CODE = '';
+	private const string EMPTY_CODE = '';
 
 	/**
 	 * @var array<callable(mixed $presenter, string $code): void>

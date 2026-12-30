@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use h4kuna\Exchange\CurrencyInterface;
 use h4kuna\Exchange\Exceptions\LogicException;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
+use Override;
 use function strtoupper;
 
 /**
@@ -28,6 +29,7 @@ final class RatingList implements RatingListInterface
 	{
 	}
 
+	#[Override]
 	public function getRequest(): ?DateTimeImmutable
 	{
 		return $this->request;
@@ -36,22 +38,26 @@ final class RatingList implements RatingListInterface
 	/**
 	 * @return ArrayIterator<string, CurrencyInterface>
 	 */
+	#[Override]
 	public function getIterator(): ArrayIterator
 	{
 		return new ArrayIterator($this->properties);
 	}
 
+	#[Override]
 	public function offsetGet(mixed $offset): CurrencyInterface
 	{
 		return $this->get($offset);
 	}
 
+	#[Override]
 	public function get(string $code): CurrencyInterface
 	{
 		// no check if exist for fast
 		return $this->properties[$code];
 	}
 
+	#[Override]
 	public function offsetSet(
 		mixed $offset,
 		mixed $value,
@@ -60,11 +66,13 @@ final class RatingList implements RatingListInterface
 		throw new LogicException('deny, readonly');
 	}
 
+	#[Override]
 	public function offsetUnset(mixed $offset): void
 	{
 		throw new LogicException('deny, readonly');
 	}
 
+	#[Override]
 	public function getSafe(string $code): CurrencyInterface
 	{
 		$code = strtoupper($code);
@@ -75,21 +83,25 @@ final class RatingList implements RatingListInterface
 		return $this->get($code);
 	}
 
+	#[Override]
 	public function offsetExists(mixed $offset): bool
 	{
 		return isset($this->properties[$offset]);
 	}
 
+	#[Override]
 	public function getDate(): DateTimeImmutable
 	{
 		return $this->date;
 	}
 
+	#[Override]
 	public function getExpire(): ?DateTime
 	{
 		return $this->expire;
 	}
 
+	#[Override]
 	public function isValid(): bool
 	{
 		if ($this->expire === null) {

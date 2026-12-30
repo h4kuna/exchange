@@ -9,6 +9,7 @@ use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\RatingList\RatingList;
 use h4kuna\Exchange\RatingList\RatingListInterface;
 use h4kuna\Exchange\Utils;
+use Override;
 use function sprintf;
 
 final class SourceDownload implements SourceDownloadInterface
@@ -20,6 +21,7 @@ final class SourceDownload implements SourceDownloadInterface
 	{
 	}
 
+	#[Override]
 	public function execute(
 		Source $sourceExchange,
 		?DateTimeInterface $date,

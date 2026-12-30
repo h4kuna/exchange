@@ -14,6 +14,7 @@ use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
 use h4kuna\Exchange\Http\Hydrator\XmlHydrator;
 use h4kuna\Exchange\RatingList\CacheEntity;
 use h4kuna\Exchange\RatingList\RatingListCache;
+use Override;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -26,7 +27,7 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	 *
 	 * @internal
 	 */
-	public const GuzzleOptions = [
+	public const array GuzzleOptions = [
 		'timeout' => 15.0,
 		'connect_timeout' => 5.0,
 	];
@@ -90,6 +91,7 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	 * @throws InvalidStateException the source does not support history
 	 * @throws UnknownCurrencyException
 	 */
+	#[Override]
 	public function create(
 		?string $from = null,
 		?string $to = null,

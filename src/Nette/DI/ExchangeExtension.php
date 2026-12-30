@@ -33,6 +33,7 @@ use Nette\Http\Response;
 use Nette\Http\Session;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
+use Override;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use function array_key_first;
@@ -47,6 +48,7 @@ use function strtoupper;
 final class ExchangeExtension extends CompilerExtension
 {
 
+	#[Override]
 	public function getConfigSchema(): Schema
 	{
 		$path = $this->getContainerBuilder()->parameters['tempDir'] ?? '';
@@ -60,6 +62,7 @@ final class ExchangeExtension extends CompilerExtension
 		return Expect::from($config);
 	}
 
+	#[Override]
 	public function loadConfiguration(): void
 	{
 		$this->buildRatingListCache();
@@ -199,6 +202,7 @@ final class ExchangeExtension extends CompilerExtension
 			->setAutowired(false);
 	}
 
+	#[Override]
 	public function beforeCompile(): void
 	{
 		$this->buildBeforeClient();

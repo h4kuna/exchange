@@ -11,6 +11,7 @@ use h4kuna\Exchange\Download\SourceData;
 use h4kuna\Exchange\Driver\Source;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Utils;
+use Override;
 use const DATE_RFC3339_EXTENDED;
 
 abstract class Day implements Source
@@ -27,6 +28,7 @@ abstract class Day implements Source
 		$this->timeZone = Utils::createTimeZone($timeZone);
 	}
 
+	#[Override]
 	public function getTimeZone(): DateTimeZone
 	{
 		return $this->timeZone;
@@ -35,6 +37,7 @@ abstract class Day implements Source
 	/**
 	 * @throws ServerResponseException
 	 */
+	#[Override]
 	public function download(
 		ApiClient $apiClient,
 		?DateTimeInterface $date,
