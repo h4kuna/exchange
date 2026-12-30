@@ -14,7 +14,7 @@ The changes between versions, including the upgrade to v8, are in the [changelog
 
 ## Framework extensions
 
-- [Nette extension](//github.com/h4kuna/exchange-nette)
+- [Nette](src/Nette/README.md), part of this package since v8, it replaces [h4kuna/exchange-nette](https://github.com/h4kuna/exchange-nette)
 
 ## Installation via composer
 

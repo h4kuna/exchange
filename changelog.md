@@ -42,6 +42,7 @@ An example of a driver is in the [readme](./README.md#own-driver).
 ### New
 
 - [ApiClient](./src/ApiClient.php) with endpoints `cnb()`, `ecb()` and `rb()` returns typed responses, it can be used without `Exchange`, `cnb()` offers the whole API of CNB
+- [extension for Nette](./src/Nette/README.md), it replaces the package `h4kuna/exchange-nette`, see [how to upgrade](./src/Nette/README.md#upgrade-from-h4kunaexchange-nette)
 - `ExchangeFactory::rebuild()` downloads new rates to the cache, use it in cron
 - `h4kuna/critical-cache` 2, Guzzle 8 and `guzzlehttp/psr7` 3 are supported
 
@@ -54,12 +55,14 @@ An example of a driver is in the [readme](./README.md#own-driver).
 - `isset($exchange['eur'])` accepts lower case codes like `$exchange['eur']`
 - rates missing in the cache are downloaded again instead of the exception `Cache is broken.`
 - header `X-Powered-By` is really sent
+- Nette extension: `defaultFormat` works, a currency without own format uses it; the parameter in the URL sent as an array (`?currency[]=`) is ignored
 
 ### Dependencies
 
 - [h4kuna/cnb-api](https://github.com/h4kuna/cnb-api) downloads the rates of CNB
 - `nette/utils` 3.2.11+ or 4.0.12+ is required
 - `nette/caching` older than 3.3.1 and `malkusch/lock` older than 3.0 can not be installed, the default cache does not work with them
+- `nette/di` older than 3.1 and `h4kuna/number-format` older than 6.0.4 can not be installed, the Nette extension does not work with them
 
 ## v7.1
 - `Exchange::modify()` was removed, replace by ExchangeFactory

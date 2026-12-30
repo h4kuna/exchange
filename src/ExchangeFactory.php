@@ -21,9 +21,15 @@ use Psr\Http\Message\RequestFactoryInterface;
 final class ExchangeFactory implements ExchangeFactoryInterface
 {
 
-	private const Timeout = 15.0; // seconds, for the built-in Guzzle client only
-
-	private const ConnectTimeout = 5.0;
+	/**
+	 * Timeouts in seconds for the built-in Guzzle client only.
+	 *
+	 * @internal
+	 */
+	public const GuzzleOptions = [
+		'timeout' => 15.0,
+		'connect_timeout' => 5.0,
+	];
 
 	private RatingListCache $ratingListCache;
 
@@ -121,10 +127,7 @@ final class ExchangeFactory implements ExchangeFactoryInterface
 	private static function createClient(): ClientInterface
 	{
 		MissingDependencyException::guzzleClient();
-		return new Client([
-			'timeout' => self::Timeout,
-			'connect_timeout' => self::ConnectTimeout,
-		]);
+		return new Client(self::GuzzleOptions);
 	}
 
 	/**

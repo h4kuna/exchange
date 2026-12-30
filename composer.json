@@ -24,9 +24,14 @@
     "guzzlehttp/guzzle": "^7.19.2 || ^8.9.1",
     "guzzlehttp/psr7": "^2.13.9 || ^3.8",
     "h4kuna/dir": "^0.1.8",
+    "h4kuna/number-format": "^6.0.10",
+    "latte/latte": "^3.0",
     "malkusch/lock": "^3.1.2",
     "mockery/mockery": "^1.6.15",
+    "nette/application": "^3.2",
     "nette/caching": "^3.4.3 || ^4.0",
+    "nette/di": "^3.2",
+    "nette/http": "^3.3",
     "nette/tester": "^2.7.1",
     "phpstan/phpstan": "^2.4.1",
     "phpstan/phpstan-deprecation-rules": "^2.0.7",
@@ -36,8 +41,10 @@
     "tracy/tracy": "^2.13"
   },
   "conflict": {
+    "h4kuna/number-format": "<6.0.4",
     "malkusch/lock": "<3.0",
-    "nette/caching": "<3.3.1"
+    "nette/caching": "<3.3.1",
+    "nette/di": "<3.1"
   },
   "autoload": {
     "psr-4": {
@@ -49,8 +56,11 @@
     "guzzlehttp/guzzle": "As default implementation for PSR standards.",
     "guzzlehttp/psr7": "Minimum ^2.4 for guzzle.",
     "h4kuna/dir": "If you want to use build-in factory.",
+    "h4kuna/number-format": "Minimum ^6.0.4, for the Nette extension.",
     "malkusch/lock": "Minimum ^3.0, as default lock system.",
-    "nette/caching": "Minimum ^3.3.1, if you have not own PSR-16 implementation."
+    "nette/application": "If you want to use the Nette extension with presenters and Latte filters.",
+    "nette/caching": "Minimum ^3.3.1, if you have not own PSR-16 implementation.",
+    "nette/di": "Minimum ^3.1, for the Nette extension."
   },
   "autoload-dev": {
     "psr-4": {
