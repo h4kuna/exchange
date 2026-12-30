@@ -2,9 +2,9 @@
 
 namespace h4kuna\Exchange\Http\Hydrator;
 
+use h4kuna\Exchange\Exceptions\LogicException;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Http\CreatableFromArray;
-use LogicException;
 use Nette\Utils\Json;
 use Nette\Utils\JsonException;
 use Psr\Http\Message\ResponseInterface;

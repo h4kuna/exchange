@@ -6,8 +6,8 @@ use ArrayIterator;
 use DateTime;
 use DateTimeImmutable;
 use h4kuna\Exchange\CurrencyInterface;
+use h4kuna\Exchange\Exceptions\LogicException;
 use h4kuna\Exchange\Exceptions\UnknownCurrencyException;
-use LogicException;
 use function strtoupper;
 
 /**

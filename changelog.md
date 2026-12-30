@@ -17,8 +17,8 @@ The minimum is still PHP 8.2. The rates are downloaded again after the upgrade, 
 - **BC break:** `Exchange::isValid()` and `RatingList::isValid()` return `true` until the rates expire. The result was inverted, remove the negation if you have worked around it.
 - **BC break:** `Exchange::change()`, `getFrom()` and `getTo()` throw `UnknownCurrencyException` for an unknown currency instead of `TypeError`. Lower case codes are accepted.
 - **BC break:** every failure of the bank throws `ServerResponseException`, it replaces `XmlResponseFailedException` and in the drivers also `InvalidStateException` for an unexpected format. It implements `Psr\Http\Client\ClientExceptionInterface`.
-- **BC break:** an attempt to change the rates, e.g. `unset($exchange['EUR'])`, throws `LogicException`, the class `FrozenMethodException` was removed.
-- An invalid time zone or refresh time of a driver throws `LogicException`, the original exception is in `getPrevious()`.
+- **BC break:** an attempt to change the rates, e.g. `unset($exchange['EUR'])`, throws [LogicException](./src/Exceptions/LogicException.php), the class `FrozenMethodException` was removed.
+- An invalid time zone or refresh time of a driver throws the same `LogicException`, the original exception is in `getPrevious()`.
 - The built-in Guzzle client has a timeout: 5 seconds for the connection and 15 seconds for the whole request. Your own client keeps its settings.
 - `Driver\Ecb\Day` refreshes the rates at 16:00, when ECB publishes them, instead of midnight.
 - `RatingListCache::rebuild()` always downloads new rates, `SourceDownload` does not keep responses in memory.

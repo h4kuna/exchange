@@ -7,9 +7,9 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use h4kuna\Exchange\Exceptions\LogicException;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
 use h4kuna\Exchange\Utils;
-use LogicException;
 use Tester\Assert;
 use Tester\TestCase;
 

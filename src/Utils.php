@@ -6,8 +6,8 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use h4kuna\Exchange\Exceptions\LogicException;
 use h4kuna\Exchange\Exceptions\ServerResponseException;
-use LogicException;
 use Nette\StaticClass;
 use Nette\Utils\DateTime as NetteDateTime;
 use Throwable;
@@ -35,7 +35,7 @@ final class Utils
 		try {
 			return new DateTimeZone($timeZone);
 		} catch (Throwable $e) {
-			throw new LogicException("Invalid time zone \"$timeZone\".", 0, $e);
+			throw new LogicException("Invalid time zone \"$timeZone\".", $e);
 		}
 	}
 
@@ -47,7 +47,7 @@ final class Utils
 		try {
 			return new DateTimeImmutable($value, $timeZone);
 		} catch (Throwable $e) {
-			throw new LogicException("Invalid date \"$value\".", 0, $e);
+			throw new LogicException("Invalid date \"$value\".", $e);
 		}
 	}
 
